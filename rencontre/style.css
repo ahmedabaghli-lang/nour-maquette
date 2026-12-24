@@ -234,3 +234,24 @@ body.no-tr .wt,body.no-fr .wf,body.no-fr .line-fr,body.no-tr .tr-opt{display:non
   #s1 .line-fr{margin-top:5px;padding:5px 12px;font-size:17.5px}
   #s1 .who{margin-bottom:0}
 }
+
+/* ===== téléphone : menu des étapes en bas, mise en page dédiée ===== */
+@media (max-width:640px){
+  .top{justify-content:center;padding:8px 10px}
+  .title{font-size:14px;padding:6px 14px}
+  .title .fr-t{display:inline}
+  .steps{position:fixed;left:0;right:0;bottom:0;z-index:40;border-radius:20px 20px 0 0;background:#fff;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+  .step{flex-direction:column;height:50px;gap:1px;border-radius:14px;font-size:19px}
+  .step .lb{display:block;font-size:10.5px;font-weight:800}
+  .bottom{bottom:calc(62px + env(safe-area-inset-bottom));padding:8px 12px 10px;background:linear-gradient(transparent,rgba(255,248,236,.9) 45%)}
+  .cta{height:48px;font-size:17px}
+  .screen{padding:54px 10px 140px}
+  .char,#s1 .char{height:min(36vh,74vw);bottom:128px}
+  .note-maquette{display:none}
+  .scene-ctrl{margin-top:12px}
+  .scene-ctrl{gap:5px;padding:5px}
+  .scene-ctrl button{height:38px;padding:0 10px;font-size:13px;white-space:nowrap}
+  .scene-ctrl .cnt{font-size:12px;padding:0 2px}
+  .toggles .tg{font-size:12px;padding:4px 10px}
+  .learned li{padding:4px 2px}
+}

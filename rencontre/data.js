@@ -44,8 +44,10 @@ window.THEME = {
               { ar: 'الْحَمْدُ', tr: 'al-ḥamdu', fr: 'la louange', ic: '🤲' },
               { ar: 'لِلَّهِ', tr: 'lillāh', fr: 'à Dieu', ic: '✨' } ] },
     { qui: 'adam', audio: 'audio/l07.mp3', pose: 'talking', autre: 'listening',
-      fr: 'Et toi ?',
-      mots: [ { ar: 'وَأَنْتِ؟', tr: 'wa-anti', fr: 'et toi ?', ic: '👉' } ] },
+      fr: 'Et toi, comment vas-tu ?',
+      note: 'À une fille, on dit حَالُكِ (ḥāluki) ; à un garçon, حَالُكَ (ḥāluka).',
+      mots: [ { ar: 'كَيْفَ', tr: 'kayfa', fr: 'comment', ic: '❓' },
+              { ar: 'حَالُكِ؟', tr: 'ḥāluki', fr: 'ton état (fille)', ic: '💬' } ] },
     { qui: 'salma', audio: 'audio/l08.mp3', pose: 'encouraging', autre: 'listening',
       fr: 'Moi aussi, je vais bien.',
       mots: [ { ar: 'أَنَا', tr: 'anā', fr: 'moi', ic: '🙋‍♀️' },
@@ -70,8 +72,9 @@ window.THEME = {
     { id: 'k1', audio: 'audio/l01.mp3', ar: 'السَّلَامُ عَلَيْكُمْ', tr: 'as-salāmu ʿalaykum', fr: 'Bonjour', note: 'Mot à mot : la paix soit sur vous', ic: '👋' },
     { id: 'k2', audio: 'audio/l03.mp3', ar: 'مَا اسْمُكَ؟', tr: 'mā smuka ?', fr: 'Comment t’appelles-tu ?', note: 'Mot à mot : quel est ton nom ?', ic: '❓' },
     { id: 'k3', audio: 'audio/k3.mp3', ar: 'اسْمِي آدَمُ', tr: 'ismī Ādam', fr: 'Je m’appelle Adam', note: 'Mot à mot : mon nom (est) Adam', ic: '🏷️' },
-    { id: 'k4', audio: 'audio/k4.mp3', ar: 'كَيْفَ حَالُكَ؟', tr: 'kayfa ḥāluka ?', fr: 'Comment vas-tu ?', note: 'Mot à mot : comment est ton état ?', ic: '💬' },
+    { id: 'k4', audio: 'audio/k4.mp3', ar: 'كَيْفَ حَالُكَ؟', tr: 'kayfa ḥāluka ?', fr: 'Comment vas-tu ? (à un garçon)', note: 'À une fille : كَيْفَ حَالُكِ؟ (ḥāluki)', ic: '💬' },
     { id: 'k5', audio: 'audio/l06.mp3', ar: 'بِخَيْرٍ، الْحَمْدُ لِلَّهِ', tr: 'bi-khayrin, al-ḥamdu lillāh', fr: 'Bien, Dieu merci', note: 'La réponse habituelle', ic: '😊' },
+    { id: 'k4f', audio: 'audio/l07.mp3', ar: 'كَيْفَ حَالُكِ؟', tr: 'kayfa ḥāluki ?', fr: 'Comment vas-tu ? (à une fille)', note: 'À un garçon : كَيْفَ حَالُكَ؟ (ḥāluka)', ic: '💬' },
     { id: 'k6', audio: 'audio/k6.mp3', ar: 'مَعَ السَّلَامَةِ', tr: 'maʿa s-salāma', fr: 'Au revoir', note: 'Mot à mot : avec la sécurité', ic: '🚶' }
   ],
 

@@ -161,7 +161,7 @@ function renderCards(){
   updSeen();
 }
 function updSeen(){const n=st.seen.size,t=T.cles.length;$('#seenCnt').textContent=`${n} / ${t} cartes découvertes`;
-  $('#g2say').textContent=n===t?'Super ! Tu connais les 6 expressions 🎉':'Touche chaque carte pour l’écouter !';
+  $('#g2say').textContent=n===t?`Super ! Tu connais les ${t} expressions 🎉`:'Touche chaque carte pour l’écouter !';
   $('#g2img').src=img('adam',n===t?'celebrating':'encouraging');}
 
 /* =============== ÉCRAN 3 — ÉCOUTER ET RÉPÉTER =============== */
