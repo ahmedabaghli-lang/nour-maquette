@@ -1,0 +1,319 @@
+/* =====================================================================
+   Noor — maquette de l'application : entrée, présentation, accueil (chemin
+   des thèmes), page du thème, progrès, espace parents, défi.
+   La leçon elle-même (5 étapes) reste dans app.js.
+   Rien n'est enregistré : recharger la page remet tout à zéro.
+   ===================================================================== */
+(function(){
+const A=window.NOOR, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const S={xp:0,done:new Set(),sum:null,bilan:false,duel:null,duelWon:false,gate:false,slide:0,view:'vEntree',avatar:A.eleve.avatar,pick:5,pass:false,fam:{cible:null,cibleOk:false,enfant:null,parent:null,tour:'enfant',gain:0,n:6}};
+const TABS=['vAccueil','vProgres','vParents'];
+const img=n=>`assets/${n}.webp`;
+const moi=()=>A.avatars.find(a=>a.id===S.avatar), adv=()=>A.avatars.find(a=>a.id===(S.avatar==='ines'?'lina':'ines'));
+const niveau=()=>({n:1+Math.floor(S.xp/100),reste:S.xp%100});
+const badgeOk=id=>id==='salut'?S.done.has(0):id==='oreille'?S.done.has(2):id==='sansfaute'?!!(S.sum&&S.sum.first===S.sum.nEx):S.duelWon;
+
+function show(id){
+  if(id!=='vEntree'){clearTimeout(introT);stopK();}
+  S.view=id;$$('#shell .view').forEach(v=>v.classList.toggle('on',v.id===id));
+  $('#tabs').classList.toggle('on',TABS.includes(id));
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id));
+  $('#shell').classList.toggle('sharp',id==='vEntree');
+  document.body.classList.remove('lesson');
+  ({vEntree:rEntree,vPres:rPres,vAccueil:rAccueil,vTheme:rTheme,vProgres:rProgres,vParents:rParents,vDuel:rDuel})[id]();
+  $('#'+id).scrollTop=0;
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
+function openLesson(fn){document.body.classList.add('lesson');fn();}
+
+/* ---------- 1. entrée : Oustad Kamal arrive par le chemin et présente l'application ----------
+   Textes et positions des 8 lieux : app-data.js (intro, themes[].lieu). */
+let introT=null,kAud=null;
+function stopK(){if(kAud){try{kAud.pause();}catch(e){}kAud=null;}}
+/* joue la phrase i ; done(true) à la fin de la voix, done(false) si pas de son (fichier absent ou son bloqué par le navigateur) */
+function sayFile(src,done,btnSel){
+  stopK();let fin=false;const end=ok=>{if(!fin){fin=true;done(ok);}};
+  let a;try{a=new Audio(src);}catch(e){return end(false);}
+  kAud=a;a.onended=()=>end(true);a.onerror=()=>end(false);
+  const b=()=>btnSel?$(btnSel):null;
+  const p=a.play();if(p&&p.then)p.then(()=>{if(b())b().hidden=true;}).catch(()=>{if(b()&&!a.error)b().hidden=false;end(false);});
+}
+function sayK(i,done){sayFile(`audio/kamal-${i+1}.mp3`,done,'#eSon');}
+const LOGO=`<img class="lg" src="assets/logo-sabirine-provisoire.png" alt="">`;
+let walkT=0,poseT=0;
+/* L'entrée est une vidéo : Oustad Kamal descend le chemin, parle et montre les lieux.
+   La page suit le temps de la vidéo pour afficher le texte, les lieux et les trois pastilles. */
+function rEntree(){
+  clearTimeout(introT);clearTimeout(walkT);stopK();
+  const V=$('#vEntree'),M=A.marque,I=A.intro,E=A.entree,last=I.length-1;let cur=-1;
+  V.className='view on vid';
+  V.innerHTML=`<div class="e-blur"></div>
+    <div class="stage" id="eS"><video class="e-bg" id="eV" src="${E.video}" poster="${E.video.replace('.mp4','.jpg')}" playsinline preload="auto"></video>
+      ${A.themes.map((t,i)=>`<span class="pin" data-id="${t.id}" style="left:${t.lieu[0]<50?`max(${t.lieu[0]-4}%,calc(50% - 50vw + 58px))`:`min(${t.lieu[0]}%,calc(50% + 50vw - 58px))`};top:${t.lieu[1]}%;--d:${(i*.12).toFixed(2)}s"><i>${t.ic}</i><b>${t.fr}</b></span>`).join('')}
+      <div class="e-side" id="eF">
+        <button data-go="vProgres"><span class="faces">${A.avatars.slice(0,3).map(a=>`<i style="background-image:url(${img('kid-'+a.id)})"></i>`).join('')}</span><b>Mon avatar</b><small>${A.avatars.length} au choix</small></button>
+        <button data-go="vAccueil"><span class="fic">🏆</span><b>Mon parcours</b><small>${S.done.size} / ${A.themes.length*5} étapes</small></button>
+        <button data-h="defi"><span class="fic">⚔️</span><b>Les défis</b><small>en famille</small></button></div></div>
+    <header class="e-top"><div class="e-logo">${LOGO}<b>${M.nom}</b><span class="ar">${M.ar}</span></div></header>
+    <div class="e-panel" id="eP">
+      <div class="e-say" id="eSay"><div class="e-who"><span class="kick">${M.prof}</span><span class="e-dots" id="eD">${I.map(()=>'<i></i>').join('')}</span><button id="eSon" hidden>🔊 Activer le son</button><button id="eSkip">Passer ›</button></div><p id="eTxt">…</p></div>
+      <button class="e-cta" id="eGo">Commencer <span>→</span></button>
+      <div class="mq">Maquette · données fictives · rien n’est enregistré en ligne</div></div>`;
+  const v=$('#eV');
+  function etat(t){
+    let i=0;I.forEach((p,k)=>{if(t>=p.t)i=k;});
+    if(i!==cur){cur=i;const x=$('#eTxt');x.textContent=I[i].txt.replace('{nom}',M.nom);x.classList.remove('in');void x.offsetWidth;x.classList.add('in');
+      $$('#eD i').forEach((d,k)=>d.classList.toggle('on',k<=i));$('#eSkip').textContent=i===last?'↻ Revoir':'Passer ›';}
+    V.classList.toggle('arrive',t>=E.arrivee);
+    V.classList.toggle('pins',t>=E.lieux[0]&&t<E.lieux[1]);
+    E.montre.forEach(r=>{const p=$(`.pin[data-id="${r.id}"]`);if(p)p.classList.toggle('hot',t>=r.t&&t<r.t+1.6);});
+    $$('#eF button').forEach((b,k)=>b.classList.toggle('on',t>=E.pastilles[k]));
+    V.classList.toggle('end',t>=I[last].t);
+  }
+  v.ontimeupdate=()=>{if(S.view==='vEntree')etat(v.currentTime);};
+  v.onended=()=>etat(999);
+  /* avec le son si le navigateur l'accepte, sinon en muet avec un bouton pour l'activer */
+  function lance(son){
+    kAud=v;v.muted=!son;try{v.currentTime=0;}catch(e){}cur=-1;etat(0);
+    const q=v.play();
+    if(q&&q.then)q.then(()=>{$('#eSon').hidden=son;}).catch(()=>{if(son)lance(false);else{$('#eSon').hidden=false;etat(999);}});
+  }
+  const fin=()=>{try{v.pause();v.currentTime=Math.max(0,(v.duration||18)-.05);}catch(e){}etat(999);};
+  lance(true);
+  $('#eS').onclick=()=>{if(v.paused&&cur<last)v.play().catch(()=>{});};
+  $('#eSkip').onclick=e=>{e.stopPropagation();if(cur===last)lance(true);else fin();};
+  $('#eSon').onclick=e=>{e.stopPropagation();lance(true);};
+  $('#eGo').onclick=()=>{stopK();clearTimeout(introT);S.slide=0;show('vPres');};
+  $$('#eF [data-go]').forEach(b=>b.onclick=e=>{e.stopPropagation();stopK();show(b.dataset.go);});
+  $$('#eF [data-h]').forEach(b=>b.addEventListener('click',()=>{try{v.pause();}catch(e){}}));
+}
+
+/* ---------- 2. présentation ---------- */
+function rPres(){
+  clearTimeout(introT);clearInterval(poseT);
+  const me=S.slide,p=A.presentation[me],last=me===A.presentation.length-1;
+  $('#vPres').innerHTML=`<div class="col">
+    <div class="slide">${p.video?`<video class="pimg pvid" src="${p.video}" poster="${p.video.replace('.mp4','.jpg')}" playsinline preload="auto"></video>`:`<img class="pimg talk" src="${img(p.img)}" alt="">`}<span class="pwho">${p.qui}</span><h2>${p.titre}</h2><p>${p.texte}</p>
+      <ul class="pts">${p.points.map((x,i)=>`<li style="--d:${(p.tempos?p.tempos[i]:1.1+i*.95).toFixed(2)}s"><span>${x[0]}</span>${x[1]}</li>`).join('')}</ul></div>
+    <div class="dots2">${A.presentation.map((x,i)=>`<i class="${i===me?'on':''}"></i>`).join('')}</div>
+    <button class="btn ${last?'coral':''}" id="pNext">${last?'C’EST PARTI !':'SUIVANT'}</button>
+    ${last?'':'<button class="skip" id="pSkip">Passer la présentation</button>'}</div>`;
+  const who=p.img.split('-')[0],poses=[...new Set([p.img,who+'-talking',who+'-encouraging',who+'-waving'])];
+  poses.forEach(x=>{new Image().src=img(x);});let pi=0;
+  if(!p.video)poseT=setInterval(()=>{const im=$('#vPres .pimg');if(S.view!=='vPres'||S.slide!==me||!im)return clearInterval(poseT);
+    pi=(pi+1)%poses.length;im.src=img(poses[pi]);im.classList.remove('swap');void im.offsetWidth;im.classList.add('swap');},1500);
+  const calme=()=>{clearInterval(poseT);const im=$('#vPres .pimg');if(im&&S.view==='vPres'&&S.slide===me){im.classList.remove('talk','swap');if(!p.video)im.src=img(p.img);}};
+  const suite=()=>{clearTimeout(introT);clearInterval(poseT);stopK();if(last)show('vAccueil');else{S.slide++;rPres();$('#vPres').scrollTop=0;}};
+  $('#pNext').onclick=suite;
+  if(!last)$('#pSkip').onclick=()=>{clearTimeout(introT);clearInterval(poseT);stopK();show('vAccueil');};
+  /* la voix du personnage (ou sa vidéo) ; à la fin, la carte suivante arrive toute seule */
+  const dire=p.video?done=>{stopK();const v=$('#vPres .pvid');let fin=false;const end=ok=>{if(!fin){fin=true;done(ok);}};
+      kAud=v;v.onended=()=>end(true);v.onerror=()=>end(false);v.onclick=()=>{if(v.paused)v.play().catch(()=>{});};
+      const q=v.play();if(q&&q.then)q.catch(()=>end(false));}
+    :done=>sayFile(`audio/pres-${me+1}.mp3`,done);
+  dire(ok=>{
+    if(S.view!=='vPres'||S.slide!==me)return;
+    if(!ok){introT=setTimeout(()=>{calme();if(last&&$('#pNext'))$('#pNext').classList.add('pulse');},7000);return;}
+    calme();
+    if(last){$('#pNext').classList.add('pulse');return;}
+    introT=setTimeout(()=>{if(S.view==='vPres'&&S.slide===me)suite();},1500);
+  });
+}
+
+/* ---------- 3. accueil : le cours en cours, l'objectif du jour, puis le sommaire des thèmes ---------- */
+const OFF=[36,88,56,0,-60,-88,-36,24], OBJ=20;
+const pct=()=>Math.round(S.done.size/5*100);
+function rAccueil(){
+  const n=S.done.size,t=A.themes[0],next=[0,1,2,3,4].find(i=>!S.done.has(i)),fin=next===undefined;
+  const mot=window.THEME.cles[0],fait=Math.min(S.xp,OBJ);
+  $('#vAccueil').innerHTML=`<div class="col">
+    <header class="hd"><button class="logo-s" id="hLogo">${LOGO}<b>${A.marque.nom}</b></button>
+      <div class="chips"><span class="chipx">🔥 ${A.eleve.serie}</span><button class="chipx hq-chip" data-h="points" aria-label="Comment gagner des points">⭐ ${S.xp} points <em>?</em></button><button class="info" id="hInfo" aria-label="Revoir la présentation">i</button></div></header>
+    <section class="hero"><div class="htx"><span class="kick">Thème 1 · ${fin?'terminé':'en cours'}</span><h1>${t.fr}</h1><span class="ar">${t.ar}</span>
+      <div class="hbar"><i style="width:${pct()}%"></i></div><small>${n} étape${n>1?'s':''} sur 5 · ${pct()} %</small></div>
+      <button class="hav" id="hAv" aria-label="Changer d’avatar"><img src="${img('kid-'+S.avatar)}" alt=""><span>${moi().nom} · changer</span></button></section>
+    ${S.fam.cible&&!S.fam.cibleOk?`<button class="card2 fdefi" id="aDefi"><span class="dic">🎯</span><div><span class="kick">Défi de tes parents</span><b>Au moins ${S.fam.cible} bonnes réponses sur 6</b></div><span class="go2">RELEVER</span></button>`:''}
+    <div class="card2 next"><div class="nx"><span class="tilex ar">${t.ar}</span><div><span class="kick">${fin?'Thème terminé':'Ton prochain cours'}</span><b>${fin?'Bravo, '+moi().nom+' !':A.etapes[next].nom}</b><i>${fin?'Le thème suivant arrive bientôt':'Étape '+(next+1)+' sur 5'}</i></div></div>
+      <button class="btn" id="aGo">${fin?'REVOIR LE THÈME':n?'CONTINUER LE COURS':'COMMENCER LE COURS'}</button></div>
+    <div class="card2 goal"><div class="ringx" style="--p:${fait/OBJ*100}"><b>${fait}</b><small>/ ${OBJ} points</small></div>
+      <div><span class="kick">Objectif du jour</span><b>${fait>=OBJ?'Objectif atteint !':'Encore '+(OBJ-fait)+' points'}</b><i>environ 5 minutes en tout</i></div><button class="hq" data-h="objectif" aria-label="À quoi sert l’objectif du jour">?</button></div>
+    <div class="card2 word"><span class="kick">L’expression du jour</span><div class="wd"><img class="km" src="${img('kamal-reading')}" alt=""><span class="ar">${mot.ar}</span><div><b>${mot.fr}</b><i>${mot.tr}</i></div><button class="spk" id="aSpk" aria-label="Écouter">🔊</button></div></div>
+    <h2 class="sec">Tous les thèmes</h2>
+    <div class="path" id="path"><svg id="pathSvg" aria-hidden="true"></svg>
+      ${A.themes.map((t,i)=>{const open=!t.bientot,x=OFF[i%OFF.length];
+        return `<button class="node ${open?'open':'lock'} ${x>=0?'lab-l':'lab-r'}" style="--x:${x}px" data-id="${t.id}">
+          <span class="medal"><span class="em">${t.ic}</span>${open?`<span class="ring">${pct()} %</span>`:'<span class="lk">🔒</span>'}</span>
+          <span class="lab"><span class="ar">${t.ar}</span><b>${t.fr}</b><i>${open?(n===5?'Terminé ✓':n?'Continuer':'Commencer'):'Bientôt'}</i></span></button>`;}).join('')}
+      <img class="path-char" src="${img('adam-waving')}" alt="">
+    </div>
+    <p class="foot">Chaque thème suit le même chemin, en 5 étapes. De nouveaux thèmes s’ajoutent au sommaire.</p></div>`;
+  $('#hLogo').onclick=()=>show('vEntree');
+  $('#hInfo').onclick=()=>{S.slide=0;show('vPres');};
+  $('#aGo').onclick=()=>show('vTheme');
+  $('#hAv').onclick=()=>show('vProgres');
+  if($('#aDefi'))$('#aDefi').onclick=()=>startDuel('enfant');
+  $('#aSpk').onclick=()=>{try{new Audio(mot.audio).play().catch(()=>{});}catch(e){}};
+  $$('#path .node').forEach(b=>b.onclick=()=>{const t=A.themes.find(x=>x.id===b.dataset.id);if(t.bientot)sheet(t);else show('vTheme');});
+  requestAnimationFrame(()=>drawPath('vAccueil','#path','#path .medal','#pathSvg'));
+}
+/* trace le chemin qui relie les pastilles (sommaire des thèmes, et étapes d'un thème) */
+function drawPath(view,boxSel,nodeSel,svgSel){
+  const box=$(boxSel);if(!box||S.view!==view)return;const r=box.getBoundingClientRect();
+  const pts=$$(nodeSel).map(m=>{const b=m.getBoundingClientRect();return [b.left-r.left+b.width/2,b.top-r.top+b.height/2];});
+  if(!pts.length)return;
+  let d=`M${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],my=(a[1]+b[1])/2;d+=` C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}`;}
+  const s=$(svgSel);s.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);s.setAttribute('width',r.width);s.setAttribute('height',r.height);
+  s.innerHTML=`<path d="${d}" class="p1"/><path d="${d}" class="p2"/>`;
+}
+function redraw(){drawPath('vAccueil','#path','#path .medal','#pathSvg');drawPath('vTheme','#spath','#spath .stile, #spath .finish','#spathSvg');}
+window.addEventListener('resize',()=>requestAnimationFrame(redraw));
+/* fiches d'explication ouvertes par les boutons « ? » (textes dans app-data.js) */
+function aide(k){
+  const h=A.aides[k];if(!h)return;
+  const pts=k==='recompenses'?A.badges.map(b=>[b.ic,`<b>${b.nom}</b> : ${b.comment.charAt(0).toLowerCase()+b.comment.slice(1)}`]):h.points;
+  $('#sheet').innerHTML=`<div class="sheet-in"><div class="em">${h.ic}</div><h3>${h.titre}</h3><p>${h.texte}</p>
+    <ul class="pts">${pts.map(x=>`<li><span>${x[0]}</span><div>${x[1]}</div></li>`).join('')}</ul>${h.note?`<p class="ex">${h.note}</p>`:''}
+    <button class="btn ghost" id="shClose">J’ai compris</button></div>`;
+  $('#sheet').classList.add('on');$('#shClose').onclick=()=>$('#sheet').classList.remove('on');
+  $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('on');};
+}
+$('#shell').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){e.stopPropagation();aide(b.dataset.h);}},true);
+function sheet(t){
+  $('#sheet').innerHTML=`<div class="sheet-in"><div class="em">${t.ic}</div><h3>${t.fr} <span class="ar">${t.ar}</span></h3><p>${t.desc}</p>
+    <div class="soon">Bientôt disponible</div><ul class="pts">${t.buts.map(b=>`<li><span>✨</span>${b}</li>`).join('')}</ul>
+    <button class="btn ghost" id="shClose">Fermer</button></div>`;
+  $('#sheet').classList.add('on');$('#shClose').onclick=()=>$('#sheet').classList.remove('on');
+  $('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('on');};
+}
+
+/* ---------- 4. page du thème « La rencontre » : le chemin des 5 étapes ---------- */
+function rTheme(){
+  const t=A.themes[0],n=S.done.size,next=[0,1,2,3,4].find(i=>!S.done.has(i));
+  $('#vTheme').innerHTML=`<div class="col">
+    <button class="sback" id="tBack">← Tous les thèmes</button>
+    <div class="banner"><img src="${img('adam-waving')}" alt=""><div class="bt"><span class="ar">${t.ar}</span><b>${t.fr}</b></div><img src="${img('salma-waving')}" alt=""></div>
+    <p class="tdesc">${t.desc}</p>
+    <div class="tprog"><div class="hbar"><i style="width:${pct()}%"></i></div><b>${pct()} %</b><span>${n} étape${n>1?'s':''} sur 5${S.sum?' · '+'⭐'.repeat(S.sum.stars):''}</span></div>
+    <div class="spath" id="spath"><svg id="spathSvg" aria-hidden="true"></svg>
+      ${A.etapes.map((e,i)=>{const done=S.done.has(i),isNext=i===next,x=i%2?64:-64;
+        return `<button class="snode ${done?'done':isNext?'next':'later'} ${x<0?'lab-r':'lab-l'}" style="--x:${x}px" data-i="${i}">
+          <span class="stile"><span class="em">${e.ic}</span>${done?'<span class="ck">✓</span>':`<span class="nb">${i+1}</span>`}${isNext?`<span class="sgo">${n?'CONTINUER':'COMMENCER'}</span>`:''}</span>
+          <span class="slab"><b>${e.nom}</b><i>${e.sous}</i><em>${done?'Fait · 10 points gagnés':'+10 points'}</em></span></button>`;}).join('')}
+      <div class="finish ${next===undefined?'ok':''}"><img src="${img(next===undefined?'adam-celebrating':'adam-encouraging')}" alt=""><span>${next===undefined?'Thème terminé !':'Arrivée'}</span><img src="${img(next===undefined?'salma-celebrating':'salma-encouraging')}" alt=""></div>
+    </div>
+    ${next===undefined?'<button class="btn" id="tGo">REJOUER LE THÈME</button>':''}
+    ${defiCard()}</div>`;
+  $('#tBack').onclick=()=>show('vAccueil');
+  $$('#spath .snode').forEach(b=>b.onclick=()=>openLesson(()=>Lesson.start(+b.dataset.i)));
+  if(next===undefined)$('#tGo').onclick=()=>openLesson(()=>Lesson.restart());
+  $('#tDuel').onclick=()=>startDuel('enfant');
+  if($('#tDuelP'))$('#tDuelP').onclick=()=>{S.pass=true;show('vDuel');};
+  requestAnimationFrame(()=>{redraw();const f=S.focus;S.focus=null;const el=f==='top'?null:$('#spath .snode.next')||$('#spath .finish');if(el&&S.done.size)el.scrollIntoView({block:'center'});if(S.just!=null){const j=$(`#spath .snode[data-i="${S.just}"] .stile`);if(j)j.classList.add('justdone');S.just=null;}});
+}
+
+/* ---------- le défi en famille ----------
+   1. Le parent fixe un objectif à l'enfant depuis l'espace parents.
+   2. L'enfant défie son parent : le parent répond aux mêmes questions sur le même appareil.
+   Le défi entre amis (entre comptes) est laissé pour plus tard. */
+function defiCard(){
+  const f=S.fam,att=f.cible&&!f.cibleOk;
+  return `<div class="defi"><div class="dh"><span class="dic">⚔️</span><div><b>Le défi en famille <button class="hq" data-h="defi" aria-label="Les règles du défi">?</button></b>
+    <i>${att?`Tes parents te lancent un défi : au moins <b>${f.cible} bonnes réponses sur 6</b>, du premier coup.`:'6 questions sur ce thème. Joue-les, puis défie ton papa ou ta maman : qui en réussit le plus ?'}</i></div></div>
+    ${f.enfant!=null?`<div class="dlast">Ton dernier score : ${f.enfant}/6${f.parent!=null?' · ton parent : '+f.parent+'/6':''}</div>`:''}
+    <button class="btn coral" id="tDuel">${att?'RELEVER LE DÉFI':f.enfant!=null?'REJOUER LE DÉFI':'JOUER LE DÉFI'}</button>
+    ${f.enfant!=null?'<button class="btn ghost" id="tDuelP">DÉFIER MON PARENT</button>':''}
+    <div class="soonrow">👥 Défi entre amis <span class="ex">bientôt</span></div></div>`;
+}
+function startDuel(tour){S.fam.tour=tour;S.pass=false;openLesson(()=>Lesson.duel());}
+function rDuel(){
+  const f=S.fam,me=moi(),V=$('#vDuel');
+  if(S.pass){
+    V.innerHTML=`<div class="col"><div class="slide"><div class="em2">📱</div><h2>Passe le téléphone à ton parent</h2>
+      <p>Il répond aux mêmes 6 questions que toi.</p><div class="bigscore"><img src="${img('kid-'+S.avatar)}" alt=""><div><span class="kick">Ton score à battre</span><b>${f.enfant}/6</b></div></div></div>
+      <button class="btn" id="dGo">C’EST PARTI</button><button class="skip" id="dBack">Retour au thème</button></div>`;
+    $('#dGo').onclick=()=>startDuel('parent');$('#dBack').onclick=()=>{S.pass=false;show('vTheme');};return;
+  }
+  if(f.tour==='parent'&&f.parent!=null){
+    const w=f.enfant>f.parent,eq=f.enfant===f.parent;
+    V.innerHTML=`<div class="col"><div class="slide"><h2>${w?'Gagné ! 🎉':eq?'Égalité !':'Ton parent gagne cette fois'}</h2>
+      <div class="versus"><div class="pl ${w?'win':''}"><img class="avi" src="${img('kid-'+S.avatar)}" alt=""><b>${me.nom}</b><em>${f.enfant}/${f.n}</em></div><span class="vs">VS</span>
+        <div class="pl ${!w&&!eq?'win':''}"><span class="av2">🧑</span><b>Ton parent</b><em>${f.parent}/${f.n}</em></div></div>
+      <p>${w?`Tu es plus fort que ton parent${f.gain?' : +'+f.gain+' points':''}.`:eq?'Match nul. Une revanche ?':'Entraîne-toi, puis demande ta revanche.'}</p></div>
+      <button class="btn coral" id="dAgain">REVANCHE</button><button class="skip" id="dBack">Retour au thème</button></div>`;
+    $('#dAgain').onclick=()=>startDuel('enfant');$('#dBack').onclick=()=>show('vTheme');return;
+  }
+  const ok=f.cible&&f.enfant>=f.cible;
+  V.innerHTML=`<div class="col"><div class="slide"><h2>${f.cible?(ok?'Défi réussi ! 🎉':'Presque !'):'Ton score'}</h2>
+    <div class="bigscore"><img src="${img('kid-'+S.avatar)}" alt=""><div><span class="kick">${me.nom}</span><b>${f.enfant}/${f.n}</b></div></div>
+    <p>${f.cible?(ok?`Tes parents demandaient au moins ${f.cible} : bravo ! +${f.gain} points.`:`Tes parents demandent au moins ${f.cible}. Réessaie !`):`+${f.gain} points. Défie ton parent pour savoir qui est le plus fort.`}</p></div>
+    <button class="btn coral" id="dPar">DÉFIER MON PARENT</button><button class="btn ghost" id="dAgain">REJOUER</button><button class="skip" id="dBack">Retour au thème</button></div>`;
+  $('#dPar').onclick=()=>{S.pass=true;rDuel();};$('#dAgain').onclick=()=>startDuel('enfant');$('#dBack').onclick=()=>show('vTheme');
+}
+
+/* ---------- 6. mes progrès ---------- */
+function rProgres(){
+  const nv=niveau(),s=S.sum,jours=['L','M','M','J','V','S','D'];
+  $('#vProgres').innerHTML=`<div class="col"><h1 class="vt">Mes progrès</h1>
+    <div class="card2"><h3>Mon avatar</h3><div class="avgrid">${A.avatars.map(a=>`<button class="avc ${a.id===S.avatar?'on':''}" data-id="${a.id}"><img src="${img('kid-'+a.id)}" alt=""><b>${a.nom}</b></button>`).join('')}</div></div>
+    <div class="card2 lvl"><div class="lv"><b>Niveau ${nv.n} <button class="hq" data-h="points" aria-label="Comment gagner des points">?</button></b><span>⭐ ${S.xp} points</span></div><div class="bar"><i style="width:${nv.reste}%"></i></div><small>Encore ${100-nv.reste} points pour le niveau ${nv.n+1}</small></div>
+    <div class="card2"><h3>🔥 ${A.eleve.serie} jours d’affilée <span class="ex">exemple</span> <button class="hq" data-h="objectif" aria-label="À quoi servent les jours d’affilée">?</button></h3><div class="week">${jours.map((j,i)=>`<span class="${i<A.eleve.serie?'on':''}">${j}</span>`).join('')}</div></div>
+    <div class="stats3"><div><b>${S.bilan?1:0}/${A.themes.length}</b>thèmes terminés</div><div><b>${s?s.acquis:0}/${s?s.nCles:7}</b>expressions acquises</div><div><b>${s?s.stars:0}/3</b>étoiles du thème</div></div>
+    <div class="card2"><h3>Mes récompenses <button class="hq" data-h="recompenses" aria-label="Comment gagner les récompenses">?</button></h3><div class="badges">${A.badges.map(b=>`<div class="bdg ${badgeOk(b.id)?'ok':''}"><span>${b.ic}</span><b>${b.nom}</b><i>${b.comment}</i></div>`).join('')}</div></div>
+    ${s&&s.review.length?`<div class="card2"><h3>À revoir</h3><ul class="rev">${s.review.map(x=>`<li><span>${x.fr}</span><span class="ar">${x.ar}</span></li>`).join('')}</ul></div>`:''}
+    </div>`;
+  $$('#vProgres .avc').forEach(b=>b.onclick=()=>{S.avatar=b.dataset.id;rProgres();toast('Avatar choisi : '+moi().nom);});
+}
+
+/* ---------- 7. espace parents / professeur ---------- */
+function rParents(){
+  if(!S.gate){
+    $('#vParents').innerHTML=`<div class="col"><h1 class="vt">Espace parents et professeur</h1>
+      <div class="slide"><div class="em2">🔐</div><h2>Réservé aux adultes</h2><p>Pour entrer, réponds à la question :</p><div class="q">7 + 5 = ?</div>
+      <div class="gate">${[11,12,14].map(v=>`<button class="btn ghost" data-v="${v}">${v}</button>`).join('')}</div></div></div>`;
+    $$('#vParents .gate button').forEach(b=>b.onclick=()=>{if(+b.dataset.v===12){S.gate=true;rParents();}else toast('Ce n’est pas ça. Demande à un adulte.');});
+    return;
+  }
+  const s=S.sum,E=A.eleve,F=S.fam;
+  $('#vParents').innerHTML=`<div class="col"><h1 class="vt">Espace parents et professeur</h1>
+    <div class="card2 kid"><img src="${img('kid-'+S.avatar)}" alt=""><div><b>${moi().nom}, ${E.age} ans</b><i>Élève fictif (maquette)</i></div></div>
+    <div class="stats3"><div><b>${E.minutesSemaine} min</b>cette semaine <span class="ex">exemple</span></div><div><b>${S.done.size}/5</b>étapes de « La rencontre »</div><div><b>${s?s.first+'/'+s.nEx:'—'}</b>réponses du premier coup</div></div>
+    <div class="card2"><h3>À revoir ensemble</h3>${s?(s.review.length?`<ul class="rev">${s.review.map(x=>`<li><span>${x.fr}</span><span class="ar">${x.ar}</span></li>`).join('')}</ul>`:'<p class="mut">Rien à revoir : tout est acquis sur ce thème.</p>'):'<p class="mut">Le bilan du thème n’est pas encore fait.</p>'}</div>
+    <div class="card2"><h3>Défi en famille <button class="hq" data-h="defi" aria-label="Les règles du défi">?</button></h3>
+      ${F.cible?`<p class="mut">Défi lancé : au moins <b>${F.cible} bonnes réponses sur 6</b> sur « La rencontre ».</p>
+        <div class="set"><span>Résultat de ${moi().nom}</span><b>${F.enfant==null?'en attente':F.enfant+'/6 · '+(F.cibleOk?'réussi ✓':'pas encore')}</b></div><button class="skip" id="gCancel">Retirer ce défi</button>`
+      :`<p class="mut">Fixez un objectif à ${moi().nom} sur « La rencontre » : combien de bonnes réponses sur 6 ?</p>
+        <div class="gate" id="gPick">${[4,5,6].map(v=>`<button class="btn ghost ${v===S.pick?'sel':''}" data-v="${v}">${v}</button>`).join('')}</div><button class="btn" id="gSend">LANCER LE DÉFI</button>`}
+      ${F.parent!=null?`<div class="set"><span>Votre dernier duel</span><b>vous ${F.parent} · ${moi().nom} ${F.enfant}</b></div>`:''}
+      <p class="mut sm">${moi().nom} peut aussi vous défier : vous répondez aux mêmes questions sur son téléphone.</p></div>
+    <div class="card2"><h3>Réglages</h3>
+      <div class="set"><span>Rappel chaque jour</span><i class="sw on"></i></div>
+      <div class="set"><span>Temps par jour</span><b>15 min</b></div>
+      <div class="set"><span>Voix du professeur</span><b>à enregistrer</b></div></div>
+    <div class="card2 safe"><h3>🔒 Protection de l’enfant</h3><ul><li>Aucune publicité, aucun achat caché.</li><li>La voix de l’enfant reste sur l’appareil.</li><li>Le suivi n’est visible que des parents et du professeur.</li></ul></div>
+    <button class="skip" id="gOut">Fermer l’espace adultes</button></div>`;
+  $('#gOut').onclick=()=>{S.gate=false;show('vAccueil');};
+  $$('#gPick button').forEach(b=>b.onclick=()=>{S.pick=+b.dataset.v;rParents();});
+  if($('#gSend'))$('#gSend').onclick=()=>{F.cible=S.pick;F.cibleOk=false;F.enfant=null;F.parent=null;rParents();toast('Défi envoyé à '+moi().nom);};
+  if($('#gCancel'))$('#gCancel').onclick=()=>{F.cible=null;F.cibleOk=false;rParents();};
+  $$('#vParents .sw').forEach(x=>x.onclick=()=>x.classList.toggle('on'));
+}
+
+/* ---------- liens avec la leçon (app.js) ---------- */
+window.Shell={
+  /* une étape vient d'être terminée : on revient au chemin du thème, l'étape se coche */
+  stepDone(i){const first=!S.done.has(i);if(first){S.done.add(i);S.xp+=10;}S.just=i;show('vTheme');toast(first?'Étape terminée : +10 points':'Étape revue');},
+  doneSet(){return S.done;},
+  /* bilan terminé */
+  finish(sum){S.sum=sum;if(!S.done.has(4)){S.done.add(4);S.xp+=10;}if(!S.bilan){S.bilan=true;S.xp+=5*sum.first;}S.just=4;show('vTheme');toast('Thème terminé : '+'⭐'.repeat(sum.stars));},
+  duelEnd(sc,n){const f=S.fam;let gain=0;f.n=n;
+    if(f.tour==='parent'){f.parent=sc;if(f.enfant>sc){gain=S.duelWon?5:20;S.duelWon=true;}}
+    else{f.enfant=sc;f.parent=null;gain=5;if(f.cible&&sc>=f.cible&&!f.cibleOk){f.cibleOk=true;gain=S.duelWon?5:20;S.duelWon=true;}}
+    S.xp+=gain;f.gain=gain;S.pass=false;show('vDuel');},
+  duelLabel(){return S.fam.tour==='parent'?'👨‍👩‍👧 Au tour du parent':'⚔️ Défi';},
+  exit(){show('vTheme');}
+};
+$('#quit').onclick=()=>{Lesson.stop();Shell.exit();};
+$$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+show('vEntree');
+})();

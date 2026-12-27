@@ -1,0 +1,104 @@
+# Noor — maquette de l'application complète (v6, 27/12/2026)
+
+Maquette cliquable (brique M5). Données fictives, aucun compte, rien n'est envoyé ni enregistré en ligne.
+Recharger la page remet tout à zéro (pratique pour une démonstration).
+
+## Ouvrir
+Ouvrir `index.html` dans Chrome ou Safari. Pour le téléphone : mettre le dossier en ligne (c'est Ahmed qui pousse).
+
+## Le parcours de démonstration
+1. **Entrée** : logo, Salma et Adam, « Commencer ».
+2. **Présentation** (3 cartes) : à quoi sert l'application, ses objectifs, comment on apprend.
+3. **Le chemin** : 8 thèmes. « La rencontre » est ouvert ; les 7 autres sont listés avec une fiche « Bientôt ».
+4. **Page du thème** : les 5 étapes, les points gagnés, le défi.
+5. **La leçon** : scène, mots clés, écouter et répéter, exercice (6 questions, 3 types), bilan.
+6. **Mes progrès** : points, niveau, jours d'affilée, récompenses.
+7. **Espace parents et professeur** : question réservée aux adultes (réponse : 12), puis suivi de l'enfant.
+
+## Retours de Kamal intégrés dans la scène (27/12)
+- Plus d'icônes au-dessus des mots.
+- Bande ◀ Lire ▶ descendue en bas : les personnages sont visibles en entier.
+- Arabe seul par défaut ; toucher un mot affiche sa prononciation et son sens ; boutons « abc » et « FR » pour tout afficher.
+- Bandeau « Salma parle / Réécouter » et gros bouton « Continuer » retirés de la scène.
+
+## Idées reprises de Baobab (sans copier son graphisme)
+- Points, niveau et récompenses.
+- Le défi, joué en famille (voir v5.2). Le défi entre amis est annoncé « bientôt ».
+
+## Les fichiers
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Structure |
+| `app-data.js` | **Contenu de l'application** : présentation, liste des thèmes, étapes, récompenses, élève fictif |
+| `data.js` | **Contenu du thème « La rencontre »** (dialogue, mots, exercice) |
+| `shell.js`, `shell.css` | Entrée, présentation, chemin, page du thème, progrès, parents, défi |
+| `app.js`, `style.css` | La leçon (5 étapes) |
+| `compare.js` | Comparaison locale de deux voix |
+| `assets/`, `audio/` | Images allégées, polices embarquées, voix de synthèse |
+
+## Ce qui est fictif ou provisoire
+- Élève (prénom de l'avatar choisi, 8 ans), temps passé, jours d'affilée.
+- Voix de synthèse ; titres arabes des 7 thèmes à venir et questions de l'exercice : à faire relire par Kamal.
+- Réglages de l'espace parents : montrés, non branchés.
+
+## v4 (27/12, midi) — demandes d'Ahmed après les captures de l'application Noor existante
+- **Entrée** refaite : nom de l'application en avant, personnage du fondateur (Kamal) à la place de Salma et Adam, couleurs de l'application existante (fond menthe, turquoise, boutons bleu nuit).
+- **Accueil** calqué sur celui de l'application existante : thème en cours, « Ton prochain cours », « Objectif du jour », « L'expression du jour », puis le sommaire des thèmes avec le pourcentage fait.
+- **Page du thème** : les 5 étapes forment un chemin (pastilles reliées, étape suivante marquée « COMMENCER », arrivée), avec la barre d'avancement en %.
+
+## v5 (27/12, 13 h) — le chemin au centre, les avatars
+- « Commencer le cours » ouvre d'abord **le chemin du thème**. Chaque étape terminée ramène au chemin, où elle se coche ; l'étape suivante est marquée « CONTINUER ».
+- Dans la leçon, le bouton **« ‹ Chemin »** (en haut à gauche) montre où l'on en est. Le bilan affiche un mini-chemin Départ → Arrivée.
+- **Personnage de Kamal** : images nettes fournies par Ahmed (`Personnages images/`) — il salue sur l'entrée, il lit à côté de « L'expression du jour ». L'image provisoire est dans `Projet Noor/_to_delete/`.
+- **6 avatars d'enfants** (`Enfants-Salut/`) : au choix dans « Mes progrès » ; l'avatar choisi apparaît sur l'accueil, dans le défi et dans l'espace parents. Le prénom affiché suit l'avatar.
+- Corrigé : trois noms de styles en double entre l'application et la leçon (tuiles de l'exercice « remettre dans l'ordre », bouton de fin de scène, dos des cartes « mots clés »).
+
+## v5.1 (27/12, 13 h 30)
+- « XP » remplacé partout par « **points** ».
+- Boutons « **?** » qui expliquent les points, l'objectif du jour, les récompenses et le défi (textes dans `app-data.js`, rubrique `aides`).
+- 4e carte dans la présentation : « Des points et des défis ».
+
+## v5.2 (27/12, 13 h 45) — le défi en famille
+- L'adversaire fictif a disparu. Le défi se joue **en famille**, pour de vrai, sur le même appareil :
+  1. le parent fixe un objectif depuis l'espace parents (au moins 4, 5 ou 6 bonnes réponses sur 6) ; l'enfant le voit sur son accueil ;
+  2. l'enfant peut défier son parent : il passe le téléphone, le parent répond aux mêmes 6 questions, les deux scores sont comparés.
+- « Défi entre amis » affiché « bientôt » (à valider avec Kamal : il faut des comptes).
+
+## v6 (27/12, 15 h 20) — nouvel écran d'entrée animé
+- Décor « La route des huit lieux » (image d'Ahmed) : un lieu par thème.
+- **Oustad Kamal** arrive par le chemin, salue, présente l'application en 4 phrases ; les 8 pastilles des thèmes apparaissent sur les lieux, puis trois vignettes (avatar, parcours, défis). Toucher le décor passe à la phrase suivante ; « Passer » va à la fin ; « Revoir » rejoue.
+- Textes de Kamal, nom de l'application et position des pastilles : `app-data.js` (`marque`, `intro`, `themes[].lieu`).
+- Sur ordinateur, l'entrée s'affiche en colonne (le décor n'existe qu'en format portrait).
+
+## v6.1 (27/12, 15 h 40)
+- Arrivée de Kamal ralentie (5,6 s au lieu de 2,7 s), pas à pas, en suivant le chemin du décor.
+- En-tête de l'entrée : le logo seul (soleil et livre + nom) ; la phrase « Parle arabe au quotidien » est retirée. Même logo en haut de l'accueil.
+
+## v6.2 (27/12, 15 h 50)
+- Logo : celui de l'Institut Sabirine, **découpé dans une capture d'écran** (`assets/logo-sabirine-provisoire.png`) — à remplacer par le fichier d'origine, sous le même nom.
+- Voix d'Oustad Kamal sur l'entrée : `audio/kamal-1.mp3` à `kamal-4.mp3` (voix de synthèse ElevenLabs « Frederick », provisoire, à remplacer par la vraie voix de Kamal sous les mêmes noms). Chaque phrase s'enchaîne à la fin de la voix. Si le navigateur bloque le son au démarrage, un bouton « 🔊 Activer le son » apparaît.
+
+## v6.3 (27/12, 16 h)
+- **Présentation parlée** : chaque carte est dite par son personnage (Salma : cartes 1 et 3 ; Adam : cartes 2 et 4). Le personnage bouge quand il parle, les points arrivent un à un, la carte suivante arrive à la fin de la voix. Fichiers attendus : `audio/pres-1.mp3` à `pres-4.mp3` (sans eux, la présentation reste muette et manuelle).
+- Mêmes voix que dans la scène : « Zagu » pour Salma, « Salama » (voix d'enfant) pour Adam.
+
+## v6.4 (27/12, 16 h 45)
+- **Entrée** : Oustad Kamal parle dès l'ouverture, pendant qu'il marche (plus d'attente muette de 5,6 s).
+- **Présentation** : le personnage change de pose toutes les 1,5 s pendant qu'il parle. Voix des cartes 2, 3 et 4 installées ; `audio/pres-1.mp3` (Salma, « Bienvenue ») manque encore.
+
+## v6.5 (27/12, 18 h 20)
+- **Carte 1 de la présentation en vidéo** : Salma parle et fait des gestes (`video/pres-1.mp4`, 8 s, 473 Ko, produite avec fal.ai / Muse Video 2 de Meta). Les trois points apparaissent quand elle les dit. Les cartes 2 à 4 restent en images + voix.
+
+## v7 (27/12, 18 h 50) — accueil en vidéo
+- **Entrée** : vidéo de 18 s (`video/entree.mp4`, 2,2 Mo) où Oustad Kamal descend le chemin, salue, parle et montre l'école puis la mosquée. La page suit le temps de la vidéo : texte, lieux (l'école et la mosquée s'allument quand il les montre), trois pastilles (avatar, parcours, défis), bouton « Commencer ». Si le navigateur refuse le son à l'ouverture, la vidéo joue en muet avec un bouton « Activer le son ».
+- **Présentation** : les 4 cartes sont en vidéo (`video/pres-1.mp4` à `pres-4.mp4`), Salma et Adam parlent et font les gestes de ce qu'ils disent.
+- Vidéos produites avec fal.ai (Muse Video 2 de Meta) à partir des images et des voix existantes, puis allégées. Repères de temps réglables dans `app-data.js` (`intro`, `entree`, `tempos`).
+- Défaut connu, laissé en l'état pour la maquette : Ahmed entend un doublon de voix au début d'un clip (à corriger si le client valide).
+
+## Versions
+- v1 (23/12) et v2 (24/12) : dossier `maquette-theme-rencontre/` (un seul thème, sans accueil).
+- v3 (27/12 matin) : copie de `shell.js`, `shell.css`, `index.html` dans `_versions/maquette-noor-app-v3-2026-12-27/`.
+- v4 (27/12 midi) : copie dans `_versions/maquette-noor-app-v4-2026-12-27/`.
+- v5 (27/12, 13 h) : copie dans `_versions/maquette-noor-app-v5-2026-12-27/`.
+- v5.2 (27/12, 13 h 45) : copie dans `_versions/maquette-noor-app-v5.2-2026-12-27/`.
+- v7 (27/12, 18 h 50) : ce dossier.
