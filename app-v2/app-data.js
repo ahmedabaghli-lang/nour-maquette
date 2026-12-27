@@ -18,11 +18,19 @@ window.NOOR = {
   /* Scène 2 de l'accueil : « Ma première conversation », dans le parc.
      Un fichier audio absent ne bloque rien : la scène continue sans cette voix. */
   conv: {
-    salma: { ar: 'السَّلَامُ عَلَيْكُمْ', tr: 'As-salāmu ʿalaykum', fr: 'Bonjour !', audio: 'audio/l01.mp3' },
-    adam:  { ar: 'وَعَلَيْكُمُ السَّلَامُ', tr: 'Wa ʿalaykumu s-salām', fr: 'Et que la paix soit sur vous aussi !', audio: 'audio/l02.mp3' },
+    /* la vidéo du dialogue et, pour chaque réplique, son début et sa fin en secondes */
+    video: 'video/conv.mp4',
+    lignes: [
+      { q: 'salma', t: [0.30, 1.65],  ar: 'السَّلَامُ عَلَيْكُمْ', tr: 'As-salāmu ʿalaykum', fr: 'Bonjour !' },
+      { q: 'adam',  t: [2.00, 3.28],  ar: 'وَعَلَيْكُمُ السَّلَامُ', tr: 'Wa ʿalaykumu s-salām', fr: 'Bonjour à toi aussi !' },
+      { q: 'salma', t: [3.70, 4.65],  ar: 'مَا اسْمُكَ؟', tr: 'Mā ismu<u>ka</u> ?', fr: 'Comment t’appelles-tu ? <em>(à un garçon)</em>' },
+      { q: 'adam',  t: [5.50, 6.72],  ar: 'أَنَا اسْمِي آدَمُ', tr: 'Anā ismī Ādam', fr: 'Je m’appelle Adam.' },
+      { q: 'adam',  t: [7.45, 9.26],  ar: 'وَأَنْتِ؟ مَا اسْمُكِ؟', tr: 'Wa anti ? Mā ismu<u>ki</u> ?', fr: 'Et toi ? Comment t’appelles-tu ? <em>(à une fille)</em>' },
+      { q: 'salma', t: [9.70, 11.15], ar: 'أَنَا اسْمِي سَلْمَى', tr: 'Anā ismī Salmā', fr: 'Je m’appelle Salma.' }
+    ],
     question: { txt: 'Et toi, comment dis-tu bonjour en arabe ?', audio: 'audio/conv-question.mp3' },
     reponses: [
-      { ar: 'السَّلَامُ عَلَيْكُمْ', audio: 'audio/l01.mp3', ok: true },
+      { ar: 'السَّلَامُ عَلَيْكُمْ', ligne: 0, ok: true },
       { ar: 'شُكْرًا', audio: 'audio/conv-shukran.mp3', lire: 'شكرا' }
     ],
     bravo:   { ar: 'أَحْسَنْتَ !', txt: 'Bravo ! Tu viens d’apprendre ta première expression en arabe !', audio: 'audio/conv-bravo.mp3' },

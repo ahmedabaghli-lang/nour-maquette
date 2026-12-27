@@ -3,6 +3,7 @@
 Ce dossier est la **nouvelle version en construction** ; la version de référence (v7) reste dans `maquette-noor-app/` et dans `_versions/maquette-noor-app-v7-2026-12-27/`.
 
 ## Accueil V2 — état au 27/12/2026 (22 h)
+- **Scène 2 en vidéo (27/12, 22 h 30)** : `video/conv.mp4` (12 s, 1,6 Mo, fal.ai / Muse Video 2). Dialogue validé par Ahmed : salut, « mā ismuka ? », « anā ismī Ādam. Wa anti ? Mā ismuki ? », « anā ismī Salmā ». Les bulles (arabe, prononciation avec -ka / -ki en couleur, français) suivent les répliques ; repères dans `app-data.js`, bloc `conv.lignes`. « Écouter » et la mauvaise réponse rejouent la réplique dans la vidéo ; après la bonne réponse, Adam répond au salut de l'enfant.
 - **Scène 2 « Ma première conversation » : faite.** Dans le parc, Salma salue, Adam répond (bulles arabe / prononciation / français, voix existantes), puis Salma pose une question et l'enfant choisit entre deux réponses, avec un bouton « Écouter » séparé du choix. Bonne réponse : les enfants sautent, étoiles, Oustad Kamal félicite, étoile de bienvenue (hors points). Mauvaise réponse : Kamal encourage, la bonne prononciation est rejouée, nouvelle tentative, aucun point perdu.
 - Après l'entrée, « Commencer » mène à cette scène. Les 4 cartes de présentation sont rangées dans l'espace parents (« Revoir la présentation »).
 - Raccourci de test : `index.html?scene=2`.

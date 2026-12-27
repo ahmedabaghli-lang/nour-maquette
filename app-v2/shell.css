@@ -391,37 +391,31 @@ body.duel .steps{display:none}
 .e-side b{font-size:11.5px;font-weight:900}
 .e-side small{font-size:9.5px;font-weight:800;color:#55657a}
 
-/* ---- scène 2 : « Ma première conversation », dans le parc ---- */
-#vConv{padding:0;overflow:visible;background:#8fd6ee}
-.cv-bg{bottom:-24px}
-.cv-bg{position:absolute;inset:0;background:url(assets/parc-portrait.webp) center bottom/cover;transform-origin:50% 62%;animation:cvCam 1.5s cubic-bezier(.2,.7,.2,1) both}
-@media (orientation:landscape){.cv-bg{background-image:url(assets/parc-paysage.webp)}}
-@keyframes cvCam{from{transform:scale(1.5);filter:blur(5px);opacity:.3}to{transform:none;filter:none;opacity:1}}
+/* ---- scène 2 : « Ma première conversation », dans le parc (vidéo + bulles calées sur les répliques) ---- */
+#vConv{padding:0;overflow:hidden;background:#8fd6ee}
+.cv-bg{position:absolute;inset:-24px;background:url(assets/parc-portrait.webp) center/cover;filter:blur(18px)}
+.cv-vs{position:absolute;top:-5dvh;left:50%;height:100dvh;aspect-ratio:9/16;transform:translateX(-50%);z-index:1;transform-origin:50% 60%;animation:cvCam 1.4s cubic-bezier(.2,.7,.2,1) both}
+#vConv.q .cv-vs{top:-10dvh}
+.cv-vs{transition:top .5s cubic-bezier(.3,1.1,.4,1)}
+.cv-vs video{width:100%;height:100%;display:block;object-fit:cover;background:#8fd6ee}
+@keyframes cvCam{from{transform:translateX(-50%) scale(1.45);filter:blur(5px);opacity:.3}to{transform:translateX(-50%);filter:none;opacity:1}}
 .cv-top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 0}
 .cv-t{flex:1;font-weight:900;font-size:13px;letter-spacing:.4px;color:var(--navy);background:rgba(255,255,255,.92);border-radius:999px;padding:6px 14px;box-shadow:0 4px 12px rgba(20,28,46,.14);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:max-content}
 .cv-top button{flex:none;margin-left:auto;background:rgba(255,255,255,.92);border-radius:999px;font-weight:900;font-size:13px;color:#3a4a60;padding:6px 12px;box-shadow:0 4px 12px rgba(20,28,46,.14)}
 .cv-top #cvSkip{margin-left:0}
 .cv-top #cvSon{font-size:17px;padding:4px 10px}
-.cv-stage{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(100vw,560px);height:min(62dvh,560px);z-index:2;transition:bottom .5s cubic-bezier(.3,1.1,.4,1)}
-#vConv.q .cv-stage{bottom:calc(236px + env(safe-area-inset-bottom))}
-.cv-ch{position:absolute;bottom:0;width:50%;display:flex;flex-direction:column;align-items:center;opacity:0;transition:transform .7s cubic-bezier(.3,1.3,.4,1),opacity .35s}
-.cv-ch.salma{left:1%;transform:translateX(-70%)}
-.cv-ch.adam{right:1%;transform:translateX(70%)}
-.cv-ch.in{opacity:1;transform:none}
-.cv-ch img{height:min(33dvh,300px);filter:drop-shadow(0 10px 8px rgba(20,28,46,.28));transform-origin:50% 100%}
-.cv-ch.parle img{animation:cvTalk .5s ease-in-out infinite alternate}
-@keyframes cvTalk{to{transform:translateY(-6px) rotate(-1.4deg) scale(1.03)}}
-.cv-ch em{font-style:normal;font-weight:900;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;background:var(--navy);border-radius:999px;padding:2px 11px;margin-top:-8px;position:relative}
-.bub{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;width:max-content;max-width:min(47vw,250px);background:#fff;border-radius:20px;padding:8px 12px 9px;margin-bottom:12px;box-shadow:0 8px 20px rgba(20,28,46,.2);text-align:center;opacity:0;transform:translateY(14px) scale(.6);transform-origin:50% 100%;transition:opacity .3s,transform .45s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
-.bub::after{content:"";position:absolute;left:50%;bottom:-8px;width:18px;height:18px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:4px}
-.bub.on{opacity:1;transform:none}
-.cv-ch.parle .bub{box-shadow:0 0 0 4px var(--sun),0 8px 20px rgba(20,28,46,.2)}
-.bub .ar{font-size:clamp(21px,5.6vw,27px);font-weight:700;color:var(--teal-ink);line-height:1.7;position:relative;z-index:1}
-.bub i{font-style:italic;font-weight:800;font-size:12.5px;color:#55657a;position:relative;z-index:1}
-.bub span{font-weight:900;font-size:13.5px;color:var(--navy);line-height:1.2;position:relative;z-index:1}
-#vConv.win .cv-ch img{animation:cvJoy .55s ease-in-out infinite alternate}
-@keyframes cvJoy{to{transform:translateY(-16px) scale(1.04)}}
-.cv-stars{position:absolute;left:50%;top:46%;width:0;height:0;pointer-events:none}
+.cv-top #cvSon.alerte{font-size:13px;background:var(--teal-d);color:#fff;padding:7px 12px;animation:pulse 1.4s infinite}
+.bub{position:absolute;bottom:63.5%;display:flex;flex-direction:column;align-items:center;gap:1px;width:max-content;max-width:min(62vw,290px);background:#fff;border-radius:22px;padding:9px 15px 10px;box-shadow:0 0 0 4px var(--sun),0 10px 22px rgba(20,28,46,.24);text-align:center;opacity:0;pointer-events:none;transform:translate(-50%,14px) scale(.6);transform-origin:50% 100%;transition:opacity .22s,transform .4s cubic-bezier(.3,1.6,.5,1);z-index:3}
+.bub.salma{left:clamp(calc(50% - 50vw + 34vw),37%,calc(50% - 20px))}
+.bub.adam{left:clamp(calc(50% + 20px),63%,calc(50% + 50vw - 34vw))}
+.bub::after{content:"";position:absolute;left:50%;bottom:-9px;width:20px;height:20px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:4px;box-shadow:4px 4px 0 var(--sun)}
+.bub.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.bub .ar{font-size:clamp(24px,6.6vw,31px);font-weight:700;color:var(--teal-ink);line-height:1.75;position:relative;z-index:1}
+.bub i{font-style:italic;font-weight:800;font-size:13.5px;color:#55657a;position:relative;z-index:1}
+.bub i u{text-decoration:none;color:#e4553d;font-weight:900;font-style:normal;background:#ffe9e4;border-radius:5px;padding:0 3px}
+.bub span{font-weight:900;font-size:14px;color:var(--navy);line-height:1.2;position:relative;z-index:1}
+.bub span em{display:block;font-style:normal;font-weight:800;font-size:11px;color:#7b8798}
+.cv-stars{position:absolute;left:50%;top:52%;z-index:4;width:0;height:0;pointer-events:none}
 .cv-stars i{position:absolute;font-style:normal;font-size:26px;opacity:0;animation:cvStar 1.5s ease-out var(--d) both}
 @keyframes cvStar{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.25) rotate(40deg)}}
 .cv-kamal{position:absolute;left:50%;top:max(56px,calc(env(safe-area-inset-top) + 52px));transform:translate(-50%,calc(-100% - 90px));width:min(94vw,520px);z-index:7;display:flex;align-items:center;gap:10px;background:#fffdf8;border-radius:22px;padding:8px 14px 8px 8px;box-shadow:0 12px 28px rgba(20,28,46,.26);border:3px solid var(--teal);transition:transform .5s cubic-bezier(.3,1.4,.4,1)}
@@ -429,7 +423,7 @@ body.duel .steps{display:none}
 .cv-kamal img{height:74px;flex:none;margin:-2px 0}
 .cv-kamal p{margin:1px 0 0;font-weight:900;font-size:15.5px;line-height:1.25}
 .cv-kamal .ar{font-size:22px;color:var(--teal-ink);font-weight:700}
-.cv-panel{position:absolute;left:50%;bottom:0;transform:translate(-50%,105%);width:min(100vw,560px);z-index:5;background:#fffdf8;border-radius:28px 28px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-bottom:24px solid #fffdf8;margin-bottom:-24px;box-shadow:0 -10px 30px rgba(20,28,46,.2);transition:transform .5s cubic-bezier(.3,1.1,.4,1)}
+.cv-panel{position:absolute;left:50%;bottom:0;transform:translate(-50%,105%);width:min(100vw,calc(100dvh*9/16));z-index:5;background:#fffdf8;border-radius:28px 28px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(20,28,46,.2);transition:transform .5s cubic-bezier(.3,1.1,.4,1)}
 .cv-panel.on{transform:translate(-50%,0)}
 .cv-q{display:flex;align-items:center;gap:10px;margin-bottom:9px}
 .cv-q img{height:52px;width:52px;object-fit:cover;object-position:50% 8%;border-radius:50%;background:#d9f1ee;border:3px solid var(--teal);flex:none}
@@ -452,5 +446,6 @@ body.duel .steps{display:none}
 @keyframes cvSpin{from{transform:scale(0) rotate(-180deg)}}
 .cv-rew b{display:block;font-size:17px;font-weight:900;line-height:1.2}
 #vConv .e-cta{animation:ctaPulse 1.3s ease-in-out infinite}
-@media (max-height:700px){.cv-ch img{height:30dvh}.bub .ar{font-size:21px}.cv-q p{font-size:16px}}
-@media (prefers-reduced-motion:reduce){.cv-bg,.cv-ch.parle img,#vConv.win .cv-ch img,.cv-stars i,#vConv .e-cta{animation:none}.cv-ch,.bub,.cv-panel,.cv-kamal,.cv-stage{transition:none}}
+@media (max-height:700px){.bub .ar{font-size:23px}.cv-q p{font-size:16px}}
+.cv-re{display:block;margin:8px auto 0;font-weight:900;font-size:12.5px;color:#55657a;padding:4px 10px}
+@media (prefers-reduced-motion:reduce){.cv-vs,.cv-stars i,#vConv .e-cta{animation:none}.bub,.cv-panel,.cv-kamal{transition:none}}
