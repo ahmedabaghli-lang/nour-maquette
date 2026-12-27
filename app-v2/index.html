@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noor — maquette de l’application</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<div id="shell">
+  <div class="sh-bg"></div>
+  <section class="view" id="vEntree"></section>
+  <section class="view" id="vConv"></section>
+  <section class="view" id="vPres"></section>
+  <section class="view" id="vAccueil"></section>
+  <section class="view" id="vTheme"></section>
+  <section class="view" id="vDuel"></section>
+  <section class="view" id="vProgres"></section>
+  <section class="view" id="vParents"></section>
+  <nav class="tabs" id="tabs">
+    <button data-v="vAccueil">🏠<span>Le chemin</span></button>
+    <button data-v="vProgres">⭐<span>Mes progrès</span></button>
+    <button data-v="vParents">👨‍👩‍👧<span>Parents</span></button>
+  </nav>
+  <div class="sheet" id="sheet"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div id="app">
+  <div class="bg"></div>
+
+  <header class="top">
+    <button class="ibtn way" id="quit" aria-label="Voir mon chemin">‹ Chemin</button>
+    <div class="title"><span class="ar">اللِّقَاءُ</span><span class="fr-t">La rencontre</span></div>
+    <nav class="steps" id="steps"></nav>
+  </header>
+
+  <!-- 1. LA SCÈNE -->
+  <section class="screen no-tr no-fr" id="s1">
+    <div class="bubble" id="bubble"></div>
+    <div class="scene-ctrl">
+      <button id="bPrev" aria-label="Phrase précédente">◀</button>
+      <button class="main" id="bPlay">▶ Lire</button>
+      <button id="bNext" aria-label="Phrase suivante">▶</button>
+      <span class="cnt" id="cnt"></span>
+      <span class="sep"></span>
+      <button class="tg" id="tgTr" aria-label="Afficher la prononciation">abc</button>
+      <button class="tg" id="tgFr" aria-label="Afficher la traduction">FR</button>
+    </div>
+    <div class="char salma" id="cSalma"><div class="nametag"><span class="sp">🔊 </span>Salma</div><img alt="Salma" src="assets/salma-waving.webp"></div>
+    <div class="char adam" id="cAdam"><div class="nametag"><span class="sp">🔊 </span>Adam</div><img alt="Adam" src="assets/adam-listening.webp"></div>
+  </section>
+
+  <!-- 2. LES MOTS CLÉS -->
+  <section class="screen" id="s2">
+    <h2 class="h2">Les mots clés</h2>
+    <p class="sub">Touche une carte pour l’écouter et la retourner</p>
+    <div class="seen-cnt" id="seenCnt"></div>
+    <div class="cards" id="cards"></div>
+    <div class="guide left hide-phone"><img id="g2img" alt="Adam" src="assets/adam-encouraging.webp"><div class="say" id="g2say"></div></div>
+  </section>
+
+  <!-- 3. ÉCOUTER ET RÉPÉTER -->
+  <section class="screen" id="s3">
+    <h2 class="h2">Écouter et répéter</h2>
+    <p class="sub">Écoute le modèle, puis dis-le à ton tour</p>
+    <div class="dots" id="dots"></div>
+    <div class="rep" id="rep"></div>
+    <div class="rep-btns"><button class="pill ghost" id="repPrev">← Précédente</button><button class="pill ghost" id="repNext">Suivante →</button></div>
+    <div class="guide right hide-phone"><img id="g3img" alt="Salma" src="assets/salma-listening.webp"><div class="say" id="g3say"></div></div>
+  </section>
+
+  <!-- 4. L'EXERCICE -->
+  <section class="screen" id="s4">
+    <h2 class="h2">À toi de jouer !</h2>
+    <div class="ex-wrap">
+      <div class="ex-role"><span id="exRole"></span> · <b id="exNum"></b></div>
+      <div class="ex-q"><img id="exImg" alt="Salma" src="assets/salma-talking.webp"><div class="bubble from-salma" id="exQ"></div></div>
+      <div class="choices" id="choices"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </section>
+
+  <!-- 5. LE BILAN -->
+  <section class="screen" id="s5">
+    <div class="recap" id="recap"></div>
+    <div class="char salma" style="z-index:1"><img alt="Salma" src="assets/salma-celebrating.webp"></div>
+    <div class="char adam" style="z-index:1"><img alt="Adam" src="assets/adam-celebrating.webp"></div>
+  </section>
+
+  <div class="bottom"><button class="cta" id="cta">Continuer</button></div>
+  <div class="note-maquette">Maquette · données fictives · voix provisoire</div>
+</div>
+<script src="data.js"></script>
+<script src="compare.js"></script>
+<script src="app-data.js"></script>
+<script src="app.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

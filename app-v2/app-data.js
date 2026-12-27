@@ -1,0 +1,126 @@
+/* =====================================================================
+   Noor — maquette de l'application complète
+   Contenu de l'application (hors thème « La rencontre », qui est dans data.js).
+   Tout est fictif : prénoms, âge, temps passé.
+   Pour ajouter un thème à la liste : une ligne de plus dans « themes ».
+   ===================================================================== */
+window.NOOR = {
+  /* Le nom de l'application et de son professeur : à changer ici seulement */
+  marque: { nom: 'Noor', ar: 'نُور', prof: 'Oustad Kamal' },
+
+  /* Ce que dit Oustad Kamal sur l'écran d'entrée (ms = durée d'affichage) */
+  intro: [
+    { t: 0,    txt: 'Assalamu alaykoum ! Bienvenue dans {nom}.' },
+    { t: 4.3,  txt: 'Ici, tu apprends l’arabe par thèmes : à l’école, à la mosquée…' },
+    { t: 10.0, txt: 'Choisis ton avatar, suis ton parcours et relève des défis.' },
+    { t: 14.8, txt: 'On commence ?' }
+  ],
+  /* Scène 2 de l'accueil : « Ma première conversation », dans le parc.
+     Un fichier audio absent ne bloque rien : la scène continue sans cette voix. */
+  conv: {
+    salma: { ar: 'السَّلَامُ عَلَيْكُمْ', tr: 'As-salāmu ʿalaykum', fr: 'Bonjour !', audio: 'audio/l01.mp3' },
+    adam:  { ar: 'وَعَلَيْكُمُ السَّلَامُ', tr: 'Wa ʿalaykumu s-salām', fr: 'Et que la paix soit sur vous aussi !', audio: 'audio/l02.mp3' },
+    question: { txt: 'Et toi, comment dis-tu bonjour en arabe ?', audio: 'audio/conv-question.mp3' },
+    reponses: [
+      { ar: 'السَّلَامُ عَلَيْكُمْ', audio: 'audio/l01.mp3', ok: true },
+      { ar: 'شُكْرًا', audio: 'audio/conv-shukran.mp3', lire: 'شكرا' }
+    ],
+    bravo:   { ar: 'أَحْسَنْتَ !', txt: 'Bravo ! Tu viens d’apprendre ta première expression en arabe !', audio: 'audio/conv-bravo.mp3' },
+    presque: { txt: 'Presque ! Écoute encore une fois, tu vas y arriver !', audio: 'audio/conv-presque.mp3' },
+    etoile: 'Ta première étoile de bienvenue',
+    suite: 'Je continue l’aventure !'
+  },
+
+  /* La vidéo d'entrée et ses repères, en secondes : quand le logo se range, quand les lieux
+     s'affichent, quel lieu Kamal montre du doigt, quand arrivent les trois pastilles. */
+  entree: { video: 'video/entree.mp4', arrivee: 3.0, lieux: [4.6, 9.9],
+    montre: [ { t: 7.0, id: 'ecole' }, { t: 8.6, id: 'mosquee' } ],
+    pastilles: [10.3, 11.8, 13.2] },
+
+
+  eleve: { avatar: 'ibrahim', age: 8, serie: 3, minutesSemaine: 42 },
+
+  /* Les avatars au choix de l'enfant (images dans assets/kid-<id>.webp). Le prénom affiché suit l'avatar choisi. */
+  avatars: [
+    { id: 'ines', nom: 'Inès' }, { id: 'aya', nom: 'Aya' }, { id: 'maryam', nom: 'Maryam' },
+    { id: 'lina', nom: 'Lina' }, { id: 'bilal', nom: 'Bilal' }, { id: 'ibrahim', nom: 'Ibrahim' }
+  ],
+
+  /* Présentation de l'application (3 cartes) */
+  presentation: [
+    { img: 'salma-waving', video: 'video/pres-1.mp4', tempos: [2.6, 4.4, 5.8], qui: 'Salma', titre: 'Bienvenue dans Noor',
+      texte: 'Ici, tu apprends l’arabe avec des dialogues de tous les jours.',
+      points: [ ['💬', 'Des dialogues, pas des listes de mots'], ['🧒', 'Pensé pour les enfants'], ['👩‍🏫', 'Suivi par les parents et le professeur'] ] },
+    { img: 'adam-thinking', video: 'video/pres-2.mp4', tempos: [2.2, 4.0, 5.5, 7.0], qui: 'Adam', titre: 'Tes objectifs',
+      texte: 'À la fin de chaque thème, tu sais te débrouiller dans une vraie situation.',
+      points: [ ['👂', 'Comprendre ce que tu entends'], ['🗣️', 'Le dire à ton tour'], ['📖', 'Le lire en arabe'], ['🤝', 'T’en servir dans une conversation'] ] },
+    { img: 'salma-encouraging', video: 'video/pres-3.mp4', tempos: [6.2, 7.2, 8.3, 9.8, 11.0], qui: 'Salma', titre: 'Comment ça marche',
+      texte: 'Chaque thème suit le même chemin, en 5 étapes.',
+      points: [ ['🎬', 'La scène : tu écoutes le dialogue'], ['📚', 'Les mots clés'], ['🎧', 'Écouter et répéter'], ['🧩', 'L’exercice'], ['🏆', 'Le bilan : tes étoiles'] ] },
+    { img: 'adam-celebrating', video: 'video/pres-4.mp4', tempos: [1.8, 2.6, 3.4, 4.2], qui: 'Adam', titre: 'Des points et des défis',
+      texte: 'Plus tu avances, plus tu gagnes de points. Et tu peux même défier tes parents !',
+      points: [ ['⭐', '10 points par étape terminée'], ['🎯', 'Un objectif de 20 points par jour'], ['🏅', 'Des récompenses à gagner'], ['⚔️', 'Le défi en famille : 6 questions avec tes parents'] ] }
+  ],
+
+  /* Les explications ouvertes par les boutons « ? » */
+  aides: {
+    points: { ic: '⭐', titre: 'Les points', texte: 'Tu gagnes des points chaque fois que tu travailles.',
+      points: [ ['🎬', '<b>+10 points</b> : une étape terminée pour la première fois'], ['🎯', '<b>+5 points</b> : une bonne réponse du premier coup à l’exercice'],
+                ['⚔️', '<b>+20 points</b> : ton premier défi gagné, puis +5 à chaque défi'], ['📈', '<b>100 points</b> : tu passes au niveau suivant'] ] },
+    objectif: { ic: '🎯', titre: 'L’objectif du jour', texte: 'Un petit effort chaque jour vaut mieux qu’un gros effort une fois par semaine.',
+      points: [ ['⭐', '<b>20 points par jour</b>, soit deux étapes : environ 5 minutes'], ['🔥', 'Les <b>jours d’affilée</b> comptent les jours où l’objectif est atteint'] ],
+      note: 'Dans la maquette, les jours d’affilée sont un exemple.' },
+    defi: { ic: '⚔️', titre: 'Le défi en famille', texte: 'Un défi, c’est 6 questions sur le thème. Il se joue en famille.',
+      points: [ ['🎯', '<b>Tes parents te lancent un défi</b> : un nombre de bonnes réponses à atteindre'],
+                ['📱', '<b>Tu défies ton parent</b> : il répond aux mêmes questions sur ton téléphone'],
+                ['🧮', 'Le score : les bonnes réponses <b>du premier coup</b>'],
+                ['⭐', '<b>+20 points</b> pour ton premier défi gagné, +5 pour un défi joué'],
+                ['👥', 'Le défi entre amis arrivera plus tard'] ] },
+    recompenses: { ic: '🏅', titre: 'Les récompenses', texte: 'Quatre médailles à gagner sur ce thème.' }
+  },
+
+  /* Les 5 étapes d'un thème (les mêmes pour tous les thèmes) */
+  etapes: [
+    { ic: '🎬', nom: 'La scène', sous: 'Salma et Adam se rencontrent' },
+    { ic: '📚', nom: 'Les mots clés', sous: '7 expressions à découvrir' },
+    { ic: '🎧', nom: 'Écouter et répéter', sous: 'Tu prononces à ton tour' },
+    { ic: '🧩', nom: 'L’exercice', sous: '6 questions, 3 jeux' },
+    { ic: '🏆', nom: 'Le bilan', sous: 'Tes étoiles et tes progrès' }
+  ],
+
+  /* Le chemin des thèmes. Seul le premier est développé dans la maquette. */
+  themes: [
+    { id: 'rencontre', lieu: [20, 67.5], ic: '👋', fr: 'La rencontre', ar: 'اللِّقَاءُ',
+      desc: 'Se dire bonjour, se présenter, tenir une conversation simple.' },
+    { id: 'famille', lieu: [77, 62.5], ic: '👨‍👩‍👧', fr: 'La famille', ar: 'الْعَائِلَةُ', bientot: true,
+      desc: 'Présenter les personnes de ta famille.',
+      buts: ['Présenter tes parents', 'Parler de tes frères et sœurs', 'Dire ton âge'] },
+    { id: 'ecole', lieu: [21, 54], ic: '🏫', fr: 'L’école', ar: 'الْمَدْرَسَةُ', bientot: true,
+      desc: 'Ta première journée en classe.',
+      buts: ['Nommer les affaires de ton cartable', 'Parler à ta maîtresse', 'Compter jusqu’à 10'] },
+    { id: 'marche', lieu: [79, 52.5], ic: '🛒', fr: 'Le marché', ar: 'السُّوقُ', bientot: true,
+      desc: 'Faire les courses avec tes parents.',
+      buts: ['Nommer les fruits et les légumes', 'Demander un prix', 'Dire merci et s’il te plaît'] },
+    { id: 'hopital', lieu: [23, 44.5], ic: '🏥', fr: 'L’hôpital', ar: 'الْمُسْتَشْفَى', bientot: true,
+      desc: 'Une visite chez le docteur.',
+      buts: ['Dire où tu as mal', 'Nommer les parties du corps', 'Comprendre le docteur'] },
+    { id: 'mosquee', lieu: [78, 40.5], ic: '🕌', fr: 'La mosquée', ar: 'الْمَسْجِدُ', bientot: true,
+      desc: 'Une visite à la mosquée.',
+      buts: ['Saluer en entrant', 'Nommer ce que tu vois', 'Les mots de la politesse'] },
+    { id: 'vacances', lieu: [17, 37.5], ic: '🏖️', fr: 'Les vacances', ar: 'الْعُطْلَةُ', bientot: true,
+      desc: 'Raconter tes vacances.',
+      buts: ['Parler de la mer et de la montagne', 'Dire le temps qu’il fait', 'Raconter ta journée'] },
+    { id: 'voyage', lieu: [80, 32], ic: '✈️', fr: 'Le voyage', ar: 'السَّفَرُ', bientot: true,
+      desc: 'Un jour de voyage.',
+      buts: ['À l’aéroport', 'Demander ton chemin', 'Les moyens de transport'] }
+  ],
+
+
+  /* Récompenses */
+  badges: [
+    { id: 'salut', ic: '👋', nom: 'Premier salut', comment: 'Regarder la scène en entier' },
+    { id: 'oreille', ic: '🎧', nom: 'Bonne oreille', comment: 'Finir « Écouter et répéter »' },
+    { id: 'sansfaute', ic: '🎯', nom: 'Sans faute', comment: 'Tout réussir du premier coup à l’exercice' },
+    { id: 'defi', ic: '⚔️', nom: 'Champion du défi', comment: 'Gagner un défi' }
+  ]
+};
