@@ -3,12 +3,13 @@
 Ce dossier est la **nouvelle version en construction** ; la version de référence (v7) reste dans `maquette-noor-app/` et dans `_versions/maquette-noor-app-v7-2026-12-27/`.
 
 ## Accueil V2 — état au 27/12/2026 (22 h)
+- **Scène 1 « Bienvenue dans le monde de Noor » (27/12, 22 h 55)** : `video/entree2.mp4` (16 s, 1,9 Mo). Oustad Kamal, plus petit dans le village, dit le nouveau texte et termine par « On commence ? ». Logo + signature « Écoute. Répète. Parle arabe ! », sous-titres calés sur la voix, bouton du son toujours visible (réglage mémorisé), bouton « Je découvre Noor ! » utilisable dès le début, qui entre dans le village vers le parc. Les 8 lieux apparaissent en deux groupes, en arabe et en français, du côté que Kamal ne cache pas ; toucher un lieu dit son nom en arabe (voix du téléphone). Repères : `app-data.js`, blocs `intro` et `entree`.
 - **Scène 2 en vidéo (27/12, 22 h 30)** : `video/conv.mp4` (12 s, 1,6 Mo, fal.ai / Muse Video 2). Dialogue validé par Ahmed : salut, « mā ismuka ? », « anā ismī Ādam. Wa anti ? Mā ismuki ? », « anā ismī Salmā ». Les bulles (arabe, prononciation avec -ka / -ki en couleur, français) suivent les répliques ; repères dans `app-data.js`, bloc `conv.lignes`. « Écouter » et la mauvaise réponse rejouent la réplique dans la vidéo ; après la bonne réponse, Adam répond au salut de l'enfant.
 - **Scène 2 « Ma première conversation » : faite.** Dans le parc, Salma salue, Adam répond (bulles arabe / prononciation / français, voix existantes), puis Salma pose une question et l'enfant choisit entre deux réponses, avec un bouton « Écouter » séparé du choix. Bonne réponse : les enfants sautent, étoiles, Oustad Kamal félicite, étoile de bienvenue (hors points). Mauvaise réponse : Kamal encourage, la bonne prononciation est rejouée, nouvelle tentative, aucun point perdu.
 - Après l'entrée, « Commencer » mène à cette scène. Les 4 cartes de présentation sont rangées dans l'espace parents (« Revoir la présentation »).
 - Raccourci de test : `index.html?scene=2`.
 - Textes et voix de la scène : `app-data.js`, bloc `conv`. Voix encore absentes (la scène fonctionne sans) : `audio/conv-question.mp3`, `audio/conv-shukran.mp3`, `audio/conv-bravo.mp3`, `audio/conv-presque.mp3`.
-- **Reste à faire** : scène 1 (nouveau clip de Kamal, nouveau texte), scène 3 (choix du compagnon), mode démonstration `?demo=1`.
+- **Reste à faire** : scène 3 (choix du compagnon), mode démonstration `?demo=1`, 4 voix de la scène 2.
 
 ---
 

@@ -9,12 +9,22 @@ window.NOOR = {
   marque: { nom: 'Noor', ar: 'نُور', prof: 'Oustad Kamal' },
 
   /* Ce que dit Oustad Kamal sur l'écran d'entrée (ms = durée d'affichage) */
+  /* Scène 1 de l'accueil : « Bienvenue dans le monde de Noor ».
+     Ce que dit Oustad Kamal, avec le moment (t, en secondes) où chaque phrase commence dans la vidéo. */
   intro: [
-    { t: 0,    txt: 'Assalamu alaykoum ! Bienvenue dans {nom}.' },
-    { t: 4.3,  txt: 'Ici, tu apprends l’arabe par thèmes : à l’école, à la mosquée…' },
-    { t: 10.0, txt: 'Choisis ton avatar, suis ton parcours et relève des défis.' },
-    { t: 14.8, txt: 'On commence ?' }
+    { t: 0,    txt: 'As-salāmu ʿalaykum !' },
+    { t: 2.55, txt: 'Moi, c’est l’Oustad Kamal. Bienvenue dans le monde de {nom} !' },
+    { t: 7.7,  txt: 'Ensemble, nous allons apprendre à parler arabe dans les situations de tous les jours.' },
+    { t: 13.6, txt: 'On commence ?' }
   ],
+  /* La vidéo et ses repères : les lieux apparaissent par groupes (de … à …, un toutes les « pas » secondes),
+     du côté que Kamal ne cache pas. */
+  entree: { video: 'video/entree2.mp4', signature: 'Écoute. Répète. Parle arabe !', cta: 'Je découvre Noor !',
+    groupes: [
+      { de: 4.7, a: 7.4,  pas: 0.42, ids: ['vacances', 'hopital', 'ecole', 'rencontre'] },
+      { de: 8.9, a: 13.4, pas: 0.75, ids: ['voyage', 'mosquee', 'marche', 'famille'] }
+    ] },
+
   /* Scène 2 de l'accueil : « Ma première conversation », dans le parc.
      Un fichier audio absent ne bloque rien : la scène continue sans cette voix. */
   conv: {
@@ -38,13 +48,6 @@ window.NOOR = {
     etoile: 'Ta première étoile de bienvenue',
     suite: 'Je continue l’aventure !'
   },
-
-  /* La vidéo d'entrée et ses repères, en secondes : quand le logo se range, quand les lieux
-     s'affichent, quel lieu Kamal montre du doigt, quand arrivent les trois pastilles. */
-  entree: { video: 'video/entree.mp4', arrivee: 3.0, lieux: [4.6, 9.9],
-    montre: [ { t: 7.0, id: 'ecole' }, { t: 8.6, id: 'mosquee' } ],
-    pastilles: [10.3, 11.8, 13.2] },
-
 
   eleve: { avatar: 'ibrahim', age: 8, serie: 3, minutesSemaine: 42 },
 

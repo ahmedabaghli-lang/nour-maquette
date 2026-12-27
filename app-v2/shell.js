@@ -43,51 +43,53 @@ function sayFile(src,done,btnSel){
 function sayK(i,done){sayFile(`audio/kamal-${i+1}.mp3`,done,'#eSon');}
 const LOGO=`<img class="lg" src="assets/logo-sabirine-provisoire.png" alt="">`;
 let walkT=0,poseT=0;
-/* L'entrée est une vidéo : Oustad Kamal descend le chemin, parle et montre les lieux.
-   La page suit le temps de la vidéo pour afficher le texte, les lieux et les trois pastilles. */
+/* Scène 1 : « Bienvenue dans le monde de Noor ». Une vidéo d'Oustad Kamal dans le village ;
+   la page suit le temps de la vidéo pour les sous-titres et pour les lieux qui s'allument. */
 function rEntree(){
   clearTimeout(introT);clearTimeout(walkT);stopK();
-  const V=$('#vEntree'),M=A.marque,I=A.intro,E=A.entree,last=I.length-1;let cur=-1;
-  V.className='view on vid';
+  const V=$('#vEntree'),M=A.marque,I=A.intro,E=A.entree,last=I.length-1;let cur=-1,parti=false,bloque=false;
+  V.className='view on vid v2';
   V.innerHTML=`<div class="e-blur"></div>
     <div class="stage" id="eS"><video class="e-bg" id="eV" src="${E.video}" poster="${E.video.replace('.mp4','.jpg')}" playsinline preload="auto"></video>
-      ${A.themes.map((t,i)=>`<span class="pin" data-id="${t.id}" style="left:${t.lieu[0]<50?`max(${t.lieu[0]-4}%,calc(50% - 50vw + 58px))`:`min(${t.lieu[0]}%,calc(50% + 50vw - 58px))`};top:${t.lieu[1]}%;--d:${(i*.12).toFixed(2)}s"><i>${t.ic}</i><b>${t.fr}</b></span>`).join('')}
-      <div class="e-side" id="eF">
-        <button data-go="vProgres"><span class="faces">${A.avatars.slice(0,3).map(a=>`<i style="background-image:url(${img('kid-'+a.id)})"></i>`).join('')}</span><b>Mon avatar</b><small>${A.avatars.length} au choix</small></button>
-        <button data-go="vAccueil"><span class="fic">🏆</span><b>Mon parcours</b><small>${S.done.size} / ${A.themes.length*5} étapes</small></button>
-        <button data-h="defi"><span class="fic">⚔️</span><b>Les défis</b><small>en famille</small></button></div></div>
-    <header class="e-top"><div class="e-logo">${LOGO}<b>${M.nom}</b><span class="ar">${M.ar}</span></div></header>
+      ${A.themes.map(t=>`<button class="pin2" data-id="${t.id}" data-ar="${t.ar}" style="left:clamp(calc(50% - 50vw + 64px),${t.lieu[0]}%,calc(50% + 50vw - 64px));top:${t.lieu[1]}%"><b class="ar">${t.ar}</b><span>${t.fr}</span></button>`).join('')}</div>
+    <header class="e-top"><div class="e-logo">${LOGO}<b>${M.nom}</b><span class="ar">${M.ar}</span></div><br><div class="e-sig">${E.signature}</div></header>
     <div class="e-panel" id="eP">
-      <div class="e-say" id="eSay"><div class="e-who"><span class="kick">${M.prof}</span><span class="e-dots" id="eD">${I.map(()=>'<i></i>').join('')}</span><button id="eSon" hidden>🔊 Activer le son</button><button id="eSkip">Passer ›</button></div><p id="eTxt">…</p></div>
-      <button class="e-cta" id="eGo">Commencer <span>→</span></button>
+      <div class="e-say" id="eSay"><div class="e-who"><span class="kick">${M.prof}</span><span class="e-dots" id="eD">${I.map(()=>'<i></i>').join('')}</span><button id="eSon" class="e-son"></button><button id="eSkip">Passer ›</button></div><p id="eTxt">…</p></div>
+      <button class="e-cta" id="eGo">${E.cta} <span>→</span></button>
       <div class="mq">Maquette · données fictives · rien n’est enregistré en ligne</div></div>`;
   const v=$('#eV');
+  const bSon=()=>{const b=$('#eSon');if(!b)return;const off=bloque||!S.son;b.textContent=off?'🔇 Activer le son':'🔊 Son';b.classList.toggle('alerte',off);};
   function etat(t){
     let i=0;I.forEach((p,k)=>{if(t>=p.t)i=k;});
     if(i!==cur){cur=i;const x=$('#eTxt');x.textContent=I[i].txt.replace('{nom}',M.nom);x.classList.remove('in');void x.offsetWidth;x.classList.add('in');
-      $$('#eD i').forEach((d,k)=>d.classList.toggle('on',k<=i));$('#eSkip').textContent=i===last?'↻ Revoir':'Passer ›';}
-    V.classList.toggle('arrive',t>=E.arrivee);
-    V.classList.toggle('pins',t>=E.lieux[0]&&t<E.lieux[1]);
-    E.montre.forEach(r=>{const p=$(`.pin[data-id="${r.id}"]`);if(p)p.classList.toggle('hot',t>=r.t&&t<r.t+1.6);});
-    $$('#eF button').forEach((b,k)=>b.classList.toggle('on',t>=E.pastilles[k]));
-    V.classList.toggle('end',t>=I[last].t);
+      $$('#eD i').forEach((d,k)=>d.classList.toggle('on',k<=i));}
+    E.groupes.forEach(g=>g.ids.forEach((id,k)=>{const p=$(`.pin2[data-id="${id}"]`);if(!p)return;const t0=g.de+k*g.pas;
+      p.classList.toggle('on',t>=t0&&t<g.a);p.classList.toggle('hot',t>=t0&&t<t0+1.1);}));
+    const fin=t>=I[last].t;V.classList.toggle('end',fin);
+    $('#eSkip').textContent=t>=900?'↻ Revoir':'Passer ›';
   }
-  v.ontimeupdate=()=>{if(S.view==='vEntree')etat(v.currentTime);};
+  v.ontimeupdate=()=>{if(S.view==='vEntree'&&!parti)etat(v.currentTime);};
   v.onended=()=>etat(999);
-  /* avec le son si le navigateur l'accepte, sinon en muet avec un bouton pour l'activer */
+  v.onerror=()=>etat(999);
+  /* avec le son si le navigateur l'accepte, sinon en muet avec un bouton bien visible pour l'activer */
   function lance(son){
     kAud=v;v.muted=!son;try{v.currentTime=0;}catch(e){}cur=-1;etat(0);
     const q=v.play();
-    if(q&&q.then)q.then(()=>{$('#eSon').hidden=son;}).catch(()=>{if(son)lance(false);else{$('#eSon').hidden=false;etat(999);}});
+    if(q&&q.then)q.then(()=>{bloque=S.son&&!son;bSon();}).catch(()=>{if(son)lance(false);else{bloque=true;bSon();etat(999);}});
+    else bSon();
   }
-  const fin=()=>{try{v.pause();v.currentTime=Math.max(0,(v.duration||18)-.05);}catch(e){}etat(999);};
-  lance(true);
+  bSon();lance(S.son);
   $('#eS').onclick=()=>{if(v.paused&&cur<last)v.play().catch(()=>{});};
-  $('#eSkip').onclick=e=>{e.stopPropagation();if(cur===last)lance(true);else fin();};
-  $('#eSon').onclick=e=>{e.stopPropagation();lance(true);};
-  $('#eGo').onclick=()=>{stopK();clearTimeout(introT);show('vConv');};
-  $$('#eF [data-go]').forEach(b=>b.onclick=e=>{e.stopPropagation();stopK();show(b.dataset.go);});
-  $$('#eF [data-h]').forEach(b=>b.addEventListener('click',()=>{try{v.pause();}catch(e){}}));
+  $('#eSkip').onclick=e=>{e.stopPropagation();if($('#eSkip').textContent.includes('Revoir'))lance(S.son);else{try{v.pause();v.currentTime=Math.max(0,(v.duration||16)-.05);}catch(e){}etat(999);}};
+  $('#eSon').onclick=e=>{e.stopPropagation();const etaitBloque=bloque;
+    if(bloque||!S.son){S.son=true;bloque=false;v.muted=false;if(etaitBloque&&!v.ended)lance(true);}else{S.son=false;v.muted=true;}
+    try{localStorage.setItem('noor-son',S.son?'1':'0');}catch(e){}bSon();};
+  /* toucher un lieu : son nom est dit en arabe (voix du téléphone, en attendant des voix enregistrées) */
+  $$('.pin2').forEach(p=>p.onclick=e=>{e.stopPropagation();if(!S.son||!window.speechSynthesis)return;
+    try{const u=new SpeechSynthesisUtterance(p.dataset.ar);u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}});
+  /* le bouton est utilisable dès le début : on entre dans le village, vers le parc */
+  $('#eGo').onclick=()=>{if(parti)return;parti=true;clearTimeout(introT);V.classList.add('zoom');
+    walkT=setTimeout(()=>{stopK();show('vConv');},620);};
 }
 
 /* ---------- 2. « Ma première conversation » : Salma et Adam se saluent dans le parc,
