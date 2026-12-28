@@ -44,10 +44,10 @@ window.NOOR = {
      Un fichier audio absent ne bloque rien : la scène continue sans cette voix. */
   conv: {
     /* la vidéo du dialogue et, pour chaque réplique, son début et sa fin en secondes */
-    video: 'video/conv3.mp4',
+    video: 'video/conv4.mp4',
     lignes: [
-      { q: 'salma', t: [0.30, 1.65],  ar: 'السَّلَامُ عَلَيْكُمْ', tr: 'As-salāmu ʿalaykum', fr: 'Bonjour !' },
-      { q: 'adam',  t: [2.00, 3.28],  ar: 'وَعَلَيْكُمُ السَّلَامُ', tr: 'Wa ʿalaykumu s-salām', fr: 'Bonjour à toi aussi !' },
+      { q: 'salma', t: [0.50, 2.10],  ar: 'السَّلَامُ عَلَيْكُمْ', tr: 'As-salāmu ʿalaykum', fr: 'Bonjour !' },
+      { q: 'adam',  t: [2.75, 4.32],  ar: 'وَعَلَيْكُمُ السَّلَامُ', tr: 'Wa ʿalaykumu s-salām', fr: 'Bonjour à toi aussi !' },
       { q: 'salma', t: [3.70, 4.65],  ar: 'مَا اسْمُكَ؟', tr: 'Mā ismu<u>ka</u> ?', fr: 'Comment t’appelles-tu ? <em>(à un garçon)</em>' },
       { q: 'adam',  t: [5.50, 6.72],  ar: 'أَنَا اسْمِي آدَمُ', tr: 'Anā ismī Ādam', fr: 'Je m’appelle Adam.' },
       { q: 'adam',  t: [7.45, 9.26],  ar: 'وَأَنْتِ؟ مَا اسْمُكِ؟', tr: 'Wa anti ? Mā ismu<u>ki</u> ?', fr: 'Et toi ? Comment t’appelles-tu ? <em>(à une fille)</em>' },
@@ -55,11 +55,11 @@ window.NOOR = {
     ],
     /* la première conversation s'arrête après « court » répliques (les deux salutations) ; la suite est dans la mission 1 */
     court: 2,
-    /* une seule vidéo, sans coupure : les deux salutations, puis Salma se tourne vers l'enfant et pose la question
+    /* une seule vidéo tournée d'un seul plan (aucun raccord) : les deux salutations, puis Salma se tourne vers l'enfant et pose la question
        (vid = début et fin de ce passage ; le panneau des réponses monte quand elle commence à parler),
        puis les deux enfants fêtent la bonne réponse (joie) */
-    question: { txt: 'Et toi, comment dis-tu bonjour en arabe ?', vid: [3.5, 7.3], panneau: 4.0 },
-    joie: [7.75, 12.3],
+    question: { txt: 'Et toi, comment dis-tu bonjour en arabe ?', vid: [5.0, 9.0], panneau: 5.5 },
+    joie: [9.6, 14.2],
     reponses: [
       { ar: 'السَّلَامُ عَلَيْكُمْ', ligne: 0, ok: true },
       { ar: 'شُكْرًا', audio: 'audio/conv-shukran.mp3', lire: 'شكرا',
