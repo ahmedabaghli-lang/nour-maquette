@@ -64,7 +64,7 @@ window.NOOR = {
       { ar: 'شُكْرًا', audio: 'audio/conv-shukran.mp3', lire: 'شكرا',
         corrige: { ar: 'شُكْرًا', txt: 'veut dire « merci ». Écoute encore comment Salma dit bonjour !', clip: 'video/k-merci.mp4' } }
     ],
-    bravo:   { ar: 'أَحْسَنْتْ !', txt: 'Bravo ! Tu viens d’apprendre ta première expression en arabe !', clip: 'video/k-bravo.mp4' },
+    bravo:   { ar: 'أَحْسَنْتْ !', txt: 'Bravo ! Tu viens d’apprendre ta première expression en arabe ! Allez, on continue l’aventure !', clip: 'video/k-bravo.mp4' },
     bravoApres: 2400, /* millisecondes après le début de la joie des enfants */
     presque: { txt: 'Presque ! Écoute encore une fois, tu vas y arriver !' },
     etoile: 'Ta première étoile de bienvenue',
