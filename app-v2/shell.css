@@ -535,3 +535,9 @@ body.duel .steps{display:none}
 .kface.live video{opacity:1}
 .cv-kamal .kface img,.ch-kamal .kface img{height:150%;margin:0}
 @media (max-height:700px){.kface{width:70px;height:70px}}
+
+/* ---------- liaison scène 1 → scène 2 : le lieu « La rencontre » s'allume seul ---------- */
+.pin2.cible.on{transform:translate(-50%,-50%) scale(1.12);border-color:var(--sun);box-shadow:0 0 0 7px rgba(255,201,60,.5),0 6px 14px rgba(20,28,46,.25);z-index:4;animation:cible 1.3s ease-in-out infinite}
+.pin2.cible::after{border-color:var(--sun)}
+@keyframes cible{50%{box-shadow:0 0 0 14px rgba(255,201,60,.25),0 6px 14px rgba(20,28,46,.25)}}
+@media (prefers-reduced-motion:reduce){.pin2.cible.on{animation:none}}

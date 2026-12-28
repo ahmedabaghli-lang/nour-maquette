@@ -73,7 +73,8 @@ function rEntree(){
   V.className='view on vid v2';
   V.innerHTML=`<div class="e-blur"></div>
     <div class="stage" id="eS"><video class="e-bg" id="eV" src="${E.video}" poster="${E.video.replace('.mp4','.jpg')}" playsinline preload="auto"></video>
-      ${A.themes.map(t=>`<button class="pin2" data-id="${t.id}" data-ar="${t.ar}" style="left:clamp(calc(50% - 50vw + 58px),${(t.pin||t.lieu)[0]}%,calc(50% + 50vw - 58px));top:${(t.pin||t.lieu)[1]}%"><b class="ar">${t.ar}</b><span>${t.fr}</span></button>`).join('')}</div>
+      ${A.themes.map(t=>`<button class="pin2" data-id="${t.id}" data-ar="${t.ar}" style="left:clamp(calc(50% - 50vw + 58px),${(t.pin||t.lieu)[0]}%,calc(50% + 50vw - 58px));top:${(t.pin||t.lieu)[1]}%"><b class="ar">${t.ar}</b><span>${t.fr}</span></button>`).join('')}
+      ${E.cible?(t=>`<button class="pin2 cible" id="eCible" data-ar="${t.ar}" style="left:clamp(calc(50% - 50vw + 58px),${E.cible.pin[0]}%,calc(50% + 50vw - 58px));top:${E.cible.pin[1]}%"><b class="ar">${t.ar}</b><span>${t.fr}</span></button>`)(A.themes.find(t=>t.id===E.cible.id)):''}</div>
     <header class="e-top"><div class="e-logo">${LOGO}<b>${M.nom}</b><span class="ar">${M.ar}</span></div><br><div class="e-sig">${E.signature}</div></header>
     <div class="e-panel" id="eP">
       <div class="e-say" id="eSay"><div class="e-who"><span class="kick">${M.prof}</span><span class="e-dots" id="eD">${I.map(()=>'<i></i>').join('')}</span><button id="eSon" class="e-son"></button><button id="eSkip">Passer ›</button></div><p id="eTxt">…</p></div>
@@ -87,6 +88,8 @@ function rEntree(){
       $$('#eD i').forEach((d,k)=>d.classList.toggle('on',k<=i));}
     E.groupes.forEach(g=>g.ids.forEach((id,k)=>{const p=$(`.pin2[data-id="${id}"]`);if(!p)return;const t0=g.de+k*g.pas;
       p.classList.toggle('on',t>=t0&&t<g.a);p.classList.toggle('hot',t>=t0&&t<t0+1.1);}));
+    /* la liaison : « La rencontre » s'allume seule pendant que Kamal présente Salma et Adam */
+    if(E.cible){const c=$('#eCible'),on=t>=E.cible.de;if(c)c.classList.toggle('on',on);V.classList.toggle('lien',on);}
     const fin=t>=I[last].t;V.classList.toggle('end',fin);
     $('#eSkip').textContent=t>=900?'↻ Revoir':'Passer ›';
   }
