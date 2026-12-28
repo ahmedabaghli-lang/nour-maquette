@@ -612,3 +612,16 @@ body.duel .steps{display:none}
 /* un fichier par phrase de Kamal : seul celui qui parle est visible */
 .kface.live video{opacity:0}
 .kface.live video.cur{opacity:1}
+
+/* ---------- démonstration sans choix du compagnon : Salma et Adam accompagnent l'enfant ---------- */
+.card2[hidden]{display:none}
+.m-who.duo div{display:flex;align-items:flex-end}
+.m-who.duo img{height:min(26dvh,210px)}
+.m-who.duo img+img{margin-left:-18%}
+.hav.duo{cursor:default}
+.hav.duo div{display:flex;align-items:flex-end;justify-content:center}
+.hav.duo img{height:150px;width:auto}
+.hav.duo img+img{margin-left:-22%}
+.fdefi .hq{width:20px;height:20px;font-size:12px;margin-left:4px;vertical-align:1px}
+h2 .hq{vertical-align:middle;margin-left:4px}
+@media (max-height:700px){.m-who.duo img{height:20dvh}}

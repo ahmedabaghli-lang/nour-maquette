@@ -71,6 +71,10 @@ window.NOOR = {
     suite: 'Je continue l’aventure !'
   },
 
+  /* Choix du compagnon (les six avatars) : retiré de la démonstration le 28/12, Salma et Adam accompagnent l'enfant.
+     Mettre true pour le remettre : la scène « Choisis ton compagnon » revient entre le parc et la mission. */
+  compagnon: false,
+
   /* Écran « Ma première mission » (après le choix du compagnon) : la réussite de l'accueil est gardée,
      et le bouton ouvre la suite de la conversation (les prénoms), sans tout recommencer. */
   mission: { kick: 'Ma première mission', titre: 'Apprendre à me présenter',

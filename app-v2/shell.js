@@ -209,7 +209,7 @@ function rConv(){
     apres(1300,()=>{$('#cvP').innerHTML=`<div class="cv-rew"><span class="st">⭐</span><div><span class="kick">Récompense</span><b>${C.etoile}</b></div></div>
       <button class="e-cta" id="cvGo">${C.suite} <span>→</span></button>`;$('#cvGo').onclick=suite;});
   }
-  const suite=()=>{stopK();try{v.pause();}catch(e){}show('vChoix');};
+  const suite=()=>{stopK();try{v.pause();}catch(e){}show(A.compagnon?'vChoix':'vMission');};
   $('#cvSkip').onclick=suite;
   $('#cvSon').onclick=()=>{const b=$('#cvSon'),bloque=b.classList.contains('alerte');S.son=bloque?true:!S.son;b.classList.remove('alerte');
     garde('noor-son',S.son?'1':'0');b.textContent=S.son?'🔊':'🔇';v.muted=!S.son;
@@ -303,7 +303,7 @@ function rMission(){
   V.className='view on';
   V.innerHTML=`<div class="m-bg"></div>
     <header class="n-top"><div class="n-logo">${LOGO}<b>${A.marque.nom}</b><span class="ar">${A.marque.ar}</span></div><span class="cv-cnt ${ok?'pop':''}">⭐ <b>${ok?1:0}</b></span></header>
-    <div class="m-who"><img src="${img('kid-'+S.avatar)}" alt=""><span>${moi().nom}</span></div>
+    ${A.compagnon?`<div class="m-who"><img src="${img('kid-'+S.avatar)}" alt=""><span>${moi().nom}</span></div>`:`<div class="m-who duo"><div><img src="${img('salma-waving')}" alt=""><img src="${img('adam-waving')}" alt=""></div><span>Salma et Adam</span></div>`}
     <div class="m-card"><span class="kick">${M.kick}</span><h2>${M.titre}</h2>
       <ul class="m-list">${M.etapes.map((e,i)=>`<li class="${i===0&&ok?'ok':i===(ok?1:0)?'now':''}">${i===0&&!ok?M.sansEtoile:e}</li>`).join('')}</ul>
       <button class="e-cta" id="mGo">${M.cta} <span>→</span></button>
@@ -325,8 +325,8 @@ function rAccueil(){
       <div class="chips"><span class="chipx">🔥 ${A.eleve.serie}</span><button class="chipx hq-chip" data-h="points" aria-label="Comment gagner des points">⭐ ${S.xp} points <em>?</em></button><button class="info" id="hInfo" aria-label="Revoir la présentation">i</button></div></header>
     <section class="hero"><div class="htx"><span class="kick">Thème 1 · ${fin?'terminé':'en cours'}</span><h1>${t.fr}</h1><span class="ar">${t.ar}</span>
       <div class="hbar"><i style="width:${pct()}%"></i></div><small>${S.etoile&&!n?'Bonjour appris · ':''}${n} étape${n>1?'s':''} sur 5 · ${pct()} %</small>${S.etoile?'<span class="bienv">🌟 Étoile de bienvenue</span>':''}</div>
-      <button class="hav" id="hAv" aria-label="Changer d’avatar"><img src="${img('kid-'+S.avatar)}" alt=""><span>${moi().nom} · changer</span></button></section>
-    ${S.fam.cible&&!S.fam.cibleOk?`<button class="card2 fdefi" id="aDefi"><span class="dic">🎯</span><div><span class="kick">Défi de tes parents</span><b>Au moins ${S.fam.cible} bonnes réponses sur 6</b></div><span class="go2">RELEVER</span></button>`:''}
+      ${A.compagnon?`<button class="hav" id="hAv" aria-label="Changer d’avatar"><img src="${img('kid-'+S.avatar)}" alt=""><span>${moi().nom} · changer</span></button>`:`<div class="hav duo"><div><img src="${img('salma-waving')}" alt=""><img src="${img('adam-waving')}" alt=""></div><span>Salma et Adam</span></div>`}</section>
+    ${S.fam.cible&&!S.fam.cibleOk?`<button class="card2 fdefi" id="aDefi"><span class="dic">🎯</span><div><span class="kick">Défi de tes parents <span class="hq" data-h="defi" role="button" aria-label="Les règles du défi">?</span></span><b>Au moins ${S.fam.cible} bonnes réponses sur 6</b></div><span class="go2">RELEVER</span></button>`:''}
     <div class="card2 next"><div class="nx"><span class="tilex ar">${t.ar}</span><div><span class="kick">${fin?'Thème terminé':'Ton prochain cours'}</span><b>${fin?'Bravo, '+moi().nom+' !':A.etapes[next].nom}</b><i>${fin?'Le thème suivant arrive bientôt':'Étape '+(next+1)+' sur 5'}</i></div></div>
       <button class="btn" id="aGo">${fin?'REVOIR LE THÈME':n||S.etoile?'CONTINUER LE COURS':'COMMENCER LE COURS'}</button></div>
     <div class="card2 goal"><div class="ringx" style="--p:${fait/OBJ*100}"><b>${fait}</b><small>/ ${OBJ} points</small></div>
@@ -344,7 +344,7 @@ function rAccueil(){
   $('#hLogo').onclick=()=>show('vEntree');
   $('#hInfo').onclick=()=>show('vEntree');
   $('#aGo').onclick=()=>show('vTheme');
-  $('#hAv').onclick=()=>show('vProgres');
+  if($('#hAv'))$('#hAv').onclick=()=>show('vProgres');
   if($('#aDefi'))$('#aDefi').onclick=()=>startDuel('enfant');
   $('#aSpk').onclick=()=>{try{new Audio(mot.audio).play().catch(()=>{});}catch(e){}};
   $$('#path .node').forEach(b=>b.onclick=()=>{const t=A.themes.find(x=>x.id===b.dataset.id);if(t.bientot)sheet(t);else show('vTheme');});
@@ -423,7 +423,7 @@ function startDuel(tour){S.fam.tour=tour;S.pass=false;openLesson(()=>Lesson.duel
 function rDuel(){
   const f=S.fam,me=moi(),V=$('#vDuel');
   if(S.pass){
-    V.innerHTML=`<div class="col"><div class="slide"><div class="em2">📱</div><h2>Passe le téléphone à ton parent</h2>
+    V.innerHTML=`<div class="col"><div class="slide"><div class="em2">📱</div><h2>Passe le téléphone à ton parent <button class="hq" data-h="defi" aria-label="Les règles du défi">?</button></h2>
       <p>Il répond aux mêmes 6 questions que toi.</p><div class="bigscore"><img src="${img('kid-'+S.avatar)}" alt=""><div><span class="kick">Ton score à battre</span><b>${f.enfant}/6</b></div></div></div>
       <button class="btn" id="dGo">C’EST PARTI</button><button class="skip" id="dBack">Retour au thème</button></div>`;
     $('#dGo').onclick=()=>startDuel('parent');$('#dBack').onclick=()=>{S.pass=false;show('vTheme');};return;
@@ -438,7 +438,7 @@ function rDuel(){
     $('#dAgain').onclick=()=>startDuel('enfant');$('#dBack').onclick=()=>show('vTheme');return;
   }
   const ok=f.cible&&f.enfant>=f.cible;
-  V.innerHTML=`<div class="col"><div class="slide"><h2>${f.cible?(ok?'Défi réussi ! 🎉':'Presque !'):'Ton score'}</h2>
+  V.innerHTML=`<div class="col"><div class="slide"><h2>${f.cible?(ok?'Défi réussi ! 🎉':'Presque !'):'Ton score'} <button class="hq" data-h="defi" aria-label="Les règles du défi">?</button></h2>
     <div class="bigscore"><img src="${img('kid-'+S.avatar)}" alt=""><div><span class="kick">${me.nom}</span><b>${f.enfant}/${f.n}</b></div></div>
     <p>${f.cible?(ok?`Tes parents demandaient au moins ${f.cible} : bravo ! +${f.gain} points.`:`Tes parents demandent au moins ${f.cible}. Réessaie !`):`+${f.gain} points. Défie ton parent pour savoir qui est le plus fort.`}</p></div>
     <button class="btn coral" id="dPar">DÉFIER MON PARENT</button><button class="btn ghost" id="dAgain">REJOUER</button><button class="skip" id="dBack">Retour au thème</button></div>`;
@@ -449,7 +449,7 @@ function rDuel(){
 function rProgres(){
   const nv=niveau(),s=S.sum,jours=['L','M','M','J','V','S','D'];
   $('#vProgres').innerHTML=`<div class="col"><h1 class="vt">Mes progrès</h1>
-    <div class="card2"><h3>Mon avatar</h3><div class="avgrid">${A.avatars.map(a=>`<button class="avc ${a.id===S.avatar?'on':''}" data-id="${a.id}"><img src="${img('kid-'+a.id)}" alt=""><b>${a.nom}</b></button>`).join('')}</div></div>
+    <div class="card2" ${A.compagnon?'':'hidden'}><h3>Mon avatar</h3><div class="avgrid">${A.avatars.map(a=>`<button class="avc ${a.id===S.avatar?'on':''}" data-id="${a.id}"><img src="${img('kid-'+a.id)}" alt=""><b>${a.nom}</b></button>`).join('')}</div></div>
     <div class="card2 lvl"><div class="lv"><b>Niveau ${nv.n} <button class="hq" data-h="points" aria-label="Comment gagner des points">?</button></b><span>⭐ ${S.xp} points</span></div><div class="bar"><i style="width:${nv.reste}%"></i></div><small>Encore ${100-nv.reste} points pour le niveau ${nv.n+1}</small></div>
     <div class="card2"><h3>🔥 ${A.eleve.serie} jours d’affilée <span class="ex">exemple</span> <button class="hq" data-h="objectif" aria-label="À quoi servent les jours d’affilée">?</button></h3><div class="week">${jours.map((j,i)=>`<span class="${i<A.eleve.serie?'on':''}">${j}</span>`).join('')}</div></div>
     <div class="stats3"><div><b>${S.bilan?1:0}/${A.themes.length}</b>thèmes terminés</div><div><b>${s?s.acquis:0}/${s?s.nCles:7}</b>expressions acquises</div><div><b>${s?s.stars:0}/3</b>étoiles du thème</div></div>
@@ -521,13 +521,14 @@ function raz(){
 if(DEMO){
   const b=document.createElement('button'),p=document.createElement('div');
   b.id='demoBtn';b.setAttribute('aria-label','Mode démonstration');b.textContent='⋮';
+  const DEMOV=[['vEntree','Bienvenue'],['vConv','Au parc']].concat(A.compagnon?[['vChoix','Compagnon']]:[],[['vMission','Mission'],['vAccueil','Le chemin']]);
   p.id='demoPan';
   p.innerHTML=`<div class="dp-in"><b>Mode démonstration</b><small>Réservé au présentateur · rien n’est enregistré</small>
-    <div class="dp-g"><button data-v="vEntree">1 · Bienvenue</button><button data-v="vConv">2 · Au parc</button><button data-v="vChoix">3 · Compagnon</button><button data-v="vMission">4 · Mission</button><button data-v="vAccueil">5 · Le chemin</button></div>
+    <div class="dp-g">${DEMOV.map((x,i)=>`<button data-v="${x[0]}">${i+1} · ${x[1]}</button>`).join('')}</div>
     <button class="dp-w" data-a="rejouer">↻ Rejouer cette scène</button>
     <button class="dp-w dp-r" data-a="raz">⟲ Tout recommencer depuis le début</button>
     <button class="dp-w dp-x" data-a="fermer">Fermer</button>
-    <small>Au clavier : 1 à 5 · R pour rejouer · 0 pour tout recommencer</small></div>`;
+    <small>Au clavier : 1 à ${DEMOV.length} · R pour rejouer · 0 pour tout recommencer</small></div>`;
   document.body.append(b,p);
   const ferme=()=>p.classList.remove('on');
   const va=id=>{ferme();if(document.body.classList.contains('lesson')){try{Lesson.stop();}catch(e){}}show(id);};
@@ -535,10 +536,10 @@ if(DEMO){
   p.onclick=e=>{const t=e.target;if(t===p)return ferme();
     if(t.dataset.v)va(t.dataset.v);else if(t.dataset.a==='rejouer')va(S.view);else if(t.dataset.a==='raz'){raz();va('vEntree');}else if(t.dataset.a==='fermer')ferme();};
   document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key;
-    if(k==='1')va('vEntree');else if(k==='2')va('vConv');else if(k==='3')va('vChoix');else if(k==='4')va('vMission');else if(k==='5')va('vAccueil');else if(k==='r'||k==='R')va(S.view);else if(k==='0'){raz();va('vEntree');}});
+    if(DEMOV[+k-1])va(DEMOV[+k-1][0]);else if(k==='r'||k==='R')va(S.view);else if(k==='0'){raz();va('vEntree');}});
 }
 /* première visite : l'introduction complète ; ensuite on arrive sur le chemin (l'introduction se revoit
    avec le bouton « i » du chemin ou depuis l'espace parents). Raccourcis : ?scene=2, ?scene=3, ?demo=1. */
 try{const sc=new URLSearchParams(location.search).get('scene');
-  show(sc==='1'?'vEntree':sc==='2'?'vConv':sc==='3'?'vChoix':sc==='4'?'vMission':lu('noor-vu')==='1'?'vAccueil':'vEntree');}catch(e){show('vEntree');}
+  show(sc==='1'?'vEntree':sc==='2'?'vConv':sc==='3'?(A.compagnon?'vChoix':'vMission'):sc==='4'?'vMission':lu('noor-vu')==='1'?'vAccueil':'vEntree');}catch(e){show('vEntree');}
 })();
