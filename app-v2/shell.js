@@ -156,6 +156,11 @@ function rConv(){
     mode='seg';segFin=l.t[1]+.1;segDone=()=>apres(250,()=>{if(done)done();});bulle(i);v.muted=!S.son;
     try{v.currentTime=Math.max(0,l.t[0]-.12);}catch(e){}
     const q=v.play();if(q&&q.then)q.catch(()=>{mode='pause';segDone=null;if(done)done();});};
+  /* joue un passage [début, fin] de la vidéo (la question de Salma, la joie des enfants) */
+  const passage=(t,done)=>{stopK();try{speechSynthesis.cancel();}catch(e){}
+    mode='seg';segFin=t[1];segDone=()=>{if(done)done();};bulle(-1);v.muted=!S.son;
+    try{v.currentTime=t[0];}catch(e){}
+    const q=v.play();if(q&&q.then)q.catch(()=>{mode='pause';segDone=null;if(done)done();});};
   const film=()=>{fini=false;stopK();V.classList.remove('q','win');$('#cvP').classList.remove('on');$('#cvK').classList.remove('on');$('#cvSt').innerHTML='';
     mode='film';bulle(-1);try{v.currentTime=0;}catch(e){}lance(S.son);};
   function lance(son){v.muted=!son;const q=v.play();
@@ -166,7 +171,7 @@ function rConv(){
       <div class="cv-ans">${C.reponses.map((r,i)=>`<div class="acol"><button class="lis" data-i="${i}">🔊 Écouter</button><button class="ans" data-i="${i}"><b class="ar">${r.ar}</b><small>Je choisis</small></button></div>`).join('')}</div>
       <button class="cv-re" id="cvRe">↻ Revoir la conversation</button>`;
     $('#cvP').classList.add('on');
-    dit(C.question,null,10);
+    if(C.question.vid)passage(C.question.vid);else dit(C.question,null,10);
     $('#cvRe').onclick=film;
     $$('#cvP .lis').forEach(b=>b.onclick=()=>{const r=C.reponses[+b.dataset.i],fin=()=>{b.classList.remove('on');bulle(-1);};b.classList.add('on');
       if(r.ligne!=null)seg(r.ligne,fin);else{try{v.pause();}catch(e){}mode='pause';dit(r,fin,1200);}});
@@ -175,6 +180,7 @@ function rConv(){
   /* erreur : Kamal explique le mot choisi, puis on réécoute Salma */
   function rate(c){
     c.classList.remove('no');void c.offsetWidth;c.classList.add('no');ding(false);
+    try{v.pause();}catch(e){}mode='pause';segDone=null;
     const m=C.reponses[+c.dataset.i].corrige||C.presque;
     kamal(m,8200);
     dit(m,()=>{$('#cvK').classList.remove('on');seg(0,()=>bulle(-1));},1700);
@@ -186,8 +192,9 @@ function rConv(){
     apres(900,()=>{const n=$('#cvCnt');if(n){n.querySelector('b').textContent='1';n.classList.add('pop');}});$$('#cvP .ans').forEach(x=>{if(x!==c)x.classList.add('out');});
     V.classList.add('win');ding(true);
     $('#cvSt').innerHTML=Array.from({length:14},(_,i)=>`<i style="--x:${Math.round(Math.cos(i/14*6.283)*(70+i%3*28))}px;--y:${Math.round(Math.sin(i/14*6.283)*(60+i%4*22))-40}px;--d:${(i%5*.06).toFixed(2)}s">${i%3?'⭐':'✨'}</i>`).join('');
-    /* Adam répond au salut de l'enfant, puis Oustad Kamal félicite */
-    apres(650,()=>seg(1,()=>{bulle(-1);kamal(C.bravo);dit(C.bravo,null,10);}));
+    /* Salma et Adam fêtent la bonne réponse, puis Oustad Kamal félicite */
+    const bravo=()=>{bulle(-1);kamal(C.bravo);dit(C.bravo,null,10);};
+    apres(450,()=>C.joie?passage(C.joie,bravo):seg(1,bravo));
     apres(1300,()=>{$('#cvP').innerHTML=`<div class="cv-rew"><span class="st">⭐</span><div><span class="kick">Récompense</span><b>${C.etoile}</b></div></div>
       <button class="e-cta" id="cvGo">${C.suite} <span>→</span></button>`;$('#cvGo').onclick=suite;});
   }

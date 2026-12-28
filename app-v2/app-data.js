@@ -44,7 +44,7 @@ window.NOOR = {
      Un fichier audio absent ne bloque rien : la scène continue sans cette voix. */
   conv: {
     /* la vidéo du dialogue et, pour chaque réplique, son début et sa fin en secondes */
-    video: 'video/conv.mp4',
+    video: 'video/conv2.mp4',
     lignes: [
       { q: 'salma', t: [0.30, 1.65],  ar: 'السَّلَامُ عَلَيْكُمْ', tr: 'As-salāmu ʿalaykum', fr: 'Bonjour !' },
       { q: 'adam',  t: [2.00, 3.28],  ar: 'وَعَلَيْكُمُ السَّلَامُ', tr: 'Wa ʿalaykumu s-salām', fr: 'Bonjour à toi aussi !' },
@@ -55,7 +55,9 @@ window.NOOR = {
     ],
     /* la première conversation s'arrête après « court » répliques (les deux salutations) ; la suite est dans la mission 1 */
     court: 2,
-    question: { txt: 'Et toi, comment dis-tu bonjour en arabe ?' },
+    /* dans la même vidéo, après le dialogue : Salma pose la question (vid), puis les deux enfants fêtent la bonne réponse (joie) */
+    question: { txt: 'Et toi, comment dis-tu bonjour en arabe ?', vid: [12.5, 15.8] },
+    joie: [16.3, 20.9],
     reponses: [
       { ar: 'السَّلَامُ عَلَيْكُمْ', ligne: 0, ok: true },
       { ar: 'شُكْرًا', audio: 'audio/conv-shukran.mp3', lire: 'شكرا',
