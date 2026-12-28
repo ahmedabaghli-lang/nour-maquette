@@ -514,3 +514,16 @@ body.duel .steps{display:none}
 .ch-foot .skip[hidden]{display:none}
 .bienv{display:inline-block;margin-top:6px;background:linear-gradient(135deg,#fff4c9,#ffe08a);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900;color:var(--navy)}
 @media (prefers-reduced-motion:reduce){.ch-av img,.ch-at,.ch-atouts{transition:none}#vChoix.ok .ch-av.on img,.ch-foot .e-cta.pret{animation:none}}
+
+/* ---- mode démonstration (?demo=1) : onglet discret du présentateur et son panneau ---- */
+#demoBtn{position:fixed;left:0;top:44%;z-index:90;width:16px;height:46px;border:0;border-radius:0 10px 10px 0;background:rgba(20,28,46,.42);color:#fff;font-size:13px;line-height:1;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#demoPan{position:fixed;inset:0;z-index:95;background:rgba(20,28,46,.55);display:none;align-items:center;justify-content:center;font-family:Nunito,system-ui,sans-serif}
+#demoPan.on{display:flex}
+.dp-in{background:#fff;border-radius:22px;padding:16px;width:min(88vw,340px);display:flex;flex-direction:column;gap:8px;text-align:center;color:#141c2e;box-shadow:0 20px 50px rgba(20,28,46,.4)}
+.dp-in b{font-size:18px;font-weight:900}
+.dp-in small{font-size:11.5px;font-weight:700;color:#55657a}
+.dp-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.dp-in button{font:inherit;font-weight:900;font-size:14.5px;border:0;border-radius:14px;padding:12px 8px;background:#e3f6f4;color:#0f766e;cursor:pointer}
+.dp-in .dp-w{background:#141c2e;color:#fff}
+.dp-in .dp-r{background:#ffe9e4;color:#c2412d}
+.dp-in .dp-x{background:#eef1f5;color:#55657a}

@@ -3,6 +3,8 @@
 Ce dossier est la **nouvelle version en construction** ; la version de référence (v7) reste dans `maquette-noor-app/` et dans `_versions/maquette-noor-app-v7-2026-12-27/`.
 
 ## Accueil V2 — état au 27/12/2026 (22 h)
+- **Mode démonstration (28/12, 10 h 20)** : ouvrir `index.html?demo=1`. Rien n'est gardé sur l'appareil. Un petit onglet gris sur le bord gauche de l'écran (réservé au présentateur) ouvre un panneau : aller à la scène 1, 2 ou 3 ou au chemin, rejouer la scène en cours, tout recommencer depuis le début. Au clavier : 1, 2, 3, 4, R, 0.
+- **Usage normal** : l'introduction complète à la première visite ; ensuite on arrive directement sur le chemin. Pour la revoir : bouton « i » en haut du chemin, ou l'espace parents (« Revoir l'introduction »). Ce qui est gardé sur l'appareil, et seulement là : le réglage du son, l'avatar choisi, le fait d'avoir déjà vu l'introduction.
 - **Scène 3 « Choisis ton compagnon d'aventure » (28/12, 9 h 40)** : Oustad Kamal invite à choisir ; carrousel des 6 avatars (glisser au doigt, flèches, ou toucher un avatar), celui du centre est plus grand avec son prénom. « Je choisis … » valide (coche, étoiles), le choix est gardé sur l'appareil, puis trois atouts arrivent un par un (Mon parcours, Mes récompenses, Mes défis en famille), Kamal conclut « Bismillah ! » et le bouton « Je commence mon aventure ! » mène au chemin, où l'avatar choisi et l'étoile de bienvenue apparaissent. Raccourci : `index.html?scene=3`. Textes : `app-data.js`, bloc `choix`. Voix de Kamal absentes pour cette scène (`audio/choix-1.mp3`, `audio/choix-2.mp3`).
 - Les étiquettes des lieux de la scène 1 ont chacune leur place (`themes[].pin`) : plus de chevauchement.
 - **Scène 1 « Bienvenue dans le monde de Noor » (27/12, 22 h 55)** : `video/entree2.mp4` (16 s, 1,9 Mo). Oustad Kamal, plus petit dans le village, dit le nouveau texte et termine par « On commence ? ». Logo + signature « Écoute. Répète. Parle arabe ! », sous-titres calés sur la voix, bouton du son toujours visible (réglage mémorisé), bouton « Je découvre Noor ! » utilisable dès le début, qui entre dans le village vers le parc. Les 8 lieux apparaissent en deux groupes, en arabe et en français, du côté que Kamal ne cache pas ; toucher un lieu dit son nom en arabe (voix du téléphone). Repères : `app-data.js`, blocs `intro` et `entree`.
@@ -11,7 +13,7 @@ Ce dossier est la **nouvelle version en construction** ; la version de référen
 - Après l'entrée, « Commencer » mène à cette scène. Les 4 cartes de présentation sont rangées dans l'espace parents (« Revoir la présentation »).
 - Raccourci de test : `index.html?scene=2`.
 - Textes et voix de la scène : `app-data.js`, bloc `conv`. Voix encore absentes (la scène fonctionne sans) : `audio/conv-question.mp3`, `audio/conv-shukran.mp3`, `audio/conv-bravo.mp3`, `audio/conv-presque.mp3`.
-- **Reste à faire** : mode démonstration `?demo=1`, voix de Kamal et de Salma encore absentes (scènes 2 et 3).
+- **Reste à faire** : voix de Kamal et de Salma encore absentes (scènes 2 et 3), dialogue complet du cours « La rencontre » en vidéo, test sur de vrais téléphones.
 
 ---
 

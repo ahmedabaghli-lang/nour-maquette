@@ -8,6 +8,11 @@
 const A=window.NOOR, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const S={xp:0,done:new Set(),sum:null,bilan:false,duel:null,duelWon:false,gate:false,slide:0,etoile:false,son:true,choisi:false,view:'vEntree',avatar:A.eleve.avatar,pick:5,pass:false,fam:{cible:null,cibleOk:false,enfant:null,parent:null,tour:'enfant',gain:0,n:6}};
 const TABS=['vAccueil','vProgres','vParents'];
+/* Mode démonstration (…/index.html?demo=1) : rien n'est gardé sur l'appareil, et un petit onglet réservé
+   au présentateur permet de sauter à une scène, de la rejouer ou de tout remettre à zéro. */
+const DEMO=(()=>{try{return new URLSearchParams(location.search).get('demo')==='1';}catch(e){return false;}})();
+const garde=(k,v)=>{if(DEMO)return;try{localStorage.setItem(k,v);}catch(e){}};
+const lu=k=>{if(DEMO)return null;try{return localStorage.getItem(k);}catch(e){return null;}};
 const img=n=>`assets/${n}.webp`;
 const moi=()=>A.avatars.find(a=>a.id===S.avatar), adv=()=>A.avatars.find(a=>a.id===(S.avatar==='ines'?'lina':'ines'));
 const niveau=()=>({n:1+Math.floor(S.xp/100),reste:S.xp%100});
@@ -17,6 +22,7 @@ function show(id){
   if(id!=='vEntree'){clearTimeout(introT);stopK();}
   cvRun++;try{speechSynthesis.cancel();}catch(e){}
   if(id!=='vConv'){const x=$('#cvV');if(x){try{x.pause();}catch(e){}}}
+  if(id==='vAccueil')garde('noor-vu','1');
   S.view=id;$$('#shell .view').forEach(v=>v.classList.toggle('on',v.id===id));
   $('#tabs').classList.toggle('on',TABS.includes(id));
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id));
@@ -83,7 +89,7 @@ function rEntree(){
   $('#eSkip').onclick=e=>{e.stopPropagation();if($('#eSkip').textContent.includes('Revoir'))lance(S.son);else{try{v.pause();v.currentTime=Math.max(0,(v.duration||16)-.05);}catch(e){}etat(999);}};
   $('#eSon').onclick=e=>{e.stopPropagation();const etaitBloque=bloque;
     if(bloque||!S.son){S.son=true;bloque=false;v.muted=false;if(etaitBloque&&!v.ended)lance(true);}else{S.son=false;v.muted=true;}
-    try{localStorage.setItem('noor-son',S.son?'1':'0');}catch(e){}bSon();};
+    garde('noor-son',S.son?'1':'0');bSon();};
   /* toucher un lieu : son nom est dit en arabe (voix du téléphone, en attendant des voix enregistrées) */
   $$('.pin2').forEach(p=>p.onclick=e=>{e.stopPropagation();if(!S.son||!window.speechSynthesis)return;
     try{const u=new SpeechSynthesisUtterance(p.dataset.ar);u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}});
@@ -95,7 +101,8 @@ function rEntree(){
 /* ---------- 2. « Ma première conversation » : Salma et Adam se saluent dans le parc,
    puis l'enfant répond à une question. Textes et voix : app-data.js (conv). ---------- */
 let cvRun=0;
-try{if(localStorage.getItem('noor-son')==='0')S.son=false;const av=localStorage.getItem('noor-avatar');if(av&&A.avatars.some(a=>a.id===av)){S.avatar=av;S.choisi=true;}}catch(e){}
+if(lu('noor-son')==='0')S.son=false;
+{const av=lu('noor-avatar');if(av&&A.avatars.some(a=>a.id===av)){S.avatar=av;S.choisi=true;}}
 function ding(ok){
   if(!S.son)return;
   try{const C=window.AudioContext||window.webkitAudioContext,c=ding.c||(ding.c=new C()),t=c.currentTime;
@@ -171,7 +178,7 @@ function rConv(){
   const suite=()=>{stopK();try{v.pause();}catch(e){}show('vChoix');};
   $('#cvSkip').onclick=suite;
   $('#cvSon').onclick=()=>{const b=$('#cvSon'),bloque=b.classList.contains('alerte');S.son=bloque?true:!S.son;b.classList.remove('alerte');
-    try{localStorage.setItem('noor-son',S.son?'1':'0');}catch(e){}b.textContent=S.son?'🔊':'🔇';v.muted=!S.son;
+    garde('noor-son',S.son?'1':'0');b.textContent=S.son?'🔊':'🔇';v.muted=!S.son;
     if(!S.son){stopK();try{speechSynthesis.cancel();}catch(e){}}else if(bloque&&mode==='film'){try{v.currentTime=0;}catch(e){}v.play().catch(()=>{});}};
   $$('#cvVs .bub').forEach(b=>b.onclick=()=>{if(mode!=='film')seg(+b.dataset.i,()=>bulle(-1));});
   apres(900,()=>lance(S.son));
@@ -205,7 +212,7 @@ function rChoix(){
   $$('#chCar .ch-av').forEach(b=>b.onclick=()=>{if(!valide)va(+b.dataset.i,true);});
   $('#chPrev').onclick=()=>{if(!valide)va(sel-1,true);};$('#chNext').onclick=()=>{if(!valide)va(sel+1,true);};
   function valider(){
-    valide=true;S.avatar=AV[sel].id;S.choisi=true;try{localStorage.setItem('noor-avatar',S.avatar);}catch(e){}
+    valide=true;S.avatar=AV[sel].id;S.choisi=true;garde('noor-avatar',S.avatar);
     va(sel,true);V.classList.add('ok');ding(true);
     $('#chSt').innerHTML=Array.from({length:12},(_,i)=>`<i style="--x:${Math.round(Math.cos(i/12*6.283)*(80+i%3*26))}px;--y:${Math.round(Math.sin(i/12*6.283)*(70+i%4*20))-30}px;--d:${(i%5*.06).toFixed(2)}s">${i%3?'⭐':'✨'}</i>`).join('');
     kamal(C.kamal2);$('#chBack').hidden=false;
@@ -280,7 +287,7 @@ function rAccueil(){
     </div>
     <p class="foot">Chaque thème suit le même chemin, en 5 étapes. De nouveaux thèmes s’ajoutent au sommaire.</p></div>`;
   $('#hLogo').onclick=()=>show('vEntree');
-  $('#hInfo').onclick=()=>{S.slide=0;show('vPres');};
+  $('#hInfo').onclick=()=>show('vEntree');
   $('#aGo').onclick=()=>show('vTheme');
   $('#hAv').onclick=()=>show('vProgres');
   if($('#aDefi'))$('#aDefi').onclick=()=>startDuel('enfant');
@@ -423,9 +430,10 @@ function rParents(){
       <div class="set"><span>Temps par jour</span><b>15 min</b></div>
       <div class="set"><span>Voix du professeur</span><b>à enregistrer</b></div></div>
     <div class="card2 safe"><h3>🔒 Protection de l’enfant</h3><ul><li>Aucune publicité, aucun achat caché.</li><li>La voix de l’enfant reste sur l’appareil.</li><li>Le suivi n’est visible que des parents et du professeur.</li></ul></div>
-    <div class="card2"><h3>Comment ça marche</h3><p class="mut">La présentation de l’application en 4 cartes, par Salma et Adam.</p><button class="btn ghost" id="gPres">REVOIR LA PRÉSENTATION</button></div>
+    <div class="card2"><h3>Comment ça marche</h3><p class="mut">L’introduction en 3 scènes, ou les 4 cartes d’explication de Salma et Adam.</p><button class="btn ghost" id="gIntro">REVOIR L’INTRODUCTION</button><button class="btn ghost" id="gPres" style="margin-top:8px">LES 4 CARTES D’EXPLICATION</button></div>
     <button class="skip" id="gOut">Fermer l’espace adultes</button></div>`;
   $('#gPres').onclick=()=>{S.slide=0;show('vPres');};
+  $('#gIntro').onclick=()=>show('vEntree');
   $('#gOut').onclick=()=>{S.gate=false;show('vAccueil');};
   $$('#gPick button').forEach(b=>b.onclick=()=>{S.pick=+b.dataset.v;rParents();});
   if($('#gSend'))$('#gSend').onclick=()=>{F.cible=S.pick;F.cibleOk=false;F.enfant=null;F.parent=null;rParents();toast('Défi envoyé à '+moi().nom);};
@@ -449,6 +457,33 @@ window.Shell={
 };
 $('#quit').onclick=()=>{Lesson.stop();Shell.exit();};
 $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-/* raccourci de test : …/index.html?scene=2 ouvre directement la conversation */
-try{const sc=new URLSearchParams(location.search).get('scene');show(sc==='2'?'vConv':sc==='3'?'vChoix':'vEntree');}catch(e){show('vEntree');}
+/* remise à zéro de la progression fictive */
+function raz(){
+  Object.assign(S,{xp:0,done:new Set(),sum:null,bilan:false,duel:null,duelWon:false,gate:false,slide:0,etoile:false,choisi:false,avatar:A.eleve.avatar,pick:5,pass:false});
+  delete S.just;S.fam={cible:null,cibleOk:false,enfant:null,parent:null,tour:'enfant',gain:0,n:6};
+  if(!DEMO){try{localStorage.removeItem('noor-avatar');localStorage.removeItem('noor-vu');}catch(e){}}
+}
+if(DEMO){
+  const b=document.createElement('button'),p=document.createElement('div');
+  b.id='demoBtn';b.setAttribute('aria-label','Mode démonstration');b.textContent='⋮';
+  p.id='demoPan';
+  p.innerHTML=`<div class="dp-in"><b>Mode démonstration</b><small>Réservé au présentateur · rien n’est enregistré</small>
+    <div class="dp-g"><button data-v="vEntree">1 · Bienvenue</button><button data-v="vConv">2 · Conversation</button><button data-v="vChoix">3 · Compagnon</button><button data-v="vAccueil">4 · Le chemin</button></div>
+    <button class="dp-w" data-a="rejouer">↻ Rejouer cette scène</button>
+    <button class="dp-w dp-r" data-a="raz">⟲ Tout recommencer depuis le début</button>
+    <button class="dp-w dp-x" data-a="fermer">Fermer</button>
+    <small>Au clavier : 1, 2, 3, 4 · R pour rejouer · 0 pour tout recommencer</small></div>`;
+  document.body.append(b,p);
+  const ferme=()=>p.classList.remove('on');
+  const va=id=>{ferme();if(document.body.classList.contains('lesson')){try{Lesson.stop();}catch(e){}}show(id);};
+  b.onclick=()=>p.classList.toggle('on');
+  p.onclick=e=>{const t=e.target;if(t===p)return ferme();
+    if(t.dataset.v)va(t.dataset.v);else if(t.dataset.a==='rejouer')va(S.view);else if(t.dataset.a==='raz'){raz();va('vEntree');}else if(t.dataset.a==='fermer')ferme();};
+  document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key;
+    if(k==='1')va('vEntree');else if(k==='2')va('vConv');else if(k==='3')va('vChoix');else if(k==='4')va('vAccueil');else if(k==='r'||k==='R')va(S.view);else if(k==='0'){raz();va('vEntree');}});
+}
+/* première visite : l'introduction complète ; ensuite on arrive sur le chemin (l'introduction se revoit
+   avec le bouton « i » du chemin ou depuis l'espace parents). Raccourcis : ?scene=2, ?scene=3, ?demo=1. */
+try{const sc=new URLSearchParams(location.search).get('scene');
+  show(sc==='1'?'vEntree':sc==='2'?'vConv':sc==='3'?'vChoix':lu('noor-vu')==='1'?'vAccueil':'vEntree');}catch(e){show('vEntree');}
 })();
