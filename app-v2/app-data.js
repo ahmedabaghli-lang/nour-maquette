@@ -12,24 +12,33 @@ window.NOOR = {
   /* Scène 1 de l'accueil : « Bienvenue dans le monde de Noor ».
      Ce que dit Oustad Kamal, avec le moment (t, en secondes) où chaque phrase commence dans la vidéo. */
   /* Oustad Kamal qui parle (scènes 2 et 3) : une seule vidéo, chaque phrase est un passage [début, fin] en secondes */
-  kamalVideo: 'video/kamal5.mp4',
+  kamalVideo: 'video/kamal6.mp4',
+  /* ACCUEIL V3 — scènes 1 et 2 : une seule vidéo (video/entree4.mp4). Kamal accueille, présente le village,
+     puis emmène l'enfant au parc. t = seconde de la vidéo où la phrase s'affiche dans la bulle. */
   intro: [
     { t: 0,    txt: 'As-salāmu ʿalaykum !' },
-    { t: 2.55, txt: 'Moi, c’est l’Oustad Kamal. Bienvenue dans le monde de {nom} !' },
-    { t: 7.7,  txt: 'Ensemble, nous allons apprendre à parler arabe dans les situations de tous les jours.' },
-    { t: 13.4, txt: 'Viens, je te présente Salma et Adam !' },
-    { t: 16.5, txt: 'Avec eux, tu écoutes, tu répètes… et tu parles arabe !' }
+    { t: 2.15, txt: 'Bienvenue dans {nom} !' },
+    { t: 4.1,  txt: 'Moi, c’est Oustad Kamal.' },
+    { t: 6.75, txt: 'Et si on apprenait à parler arabe ensemble ?' },
+    { t: 10.0, txt: 'À l’école, au marché, en voyage…' },
+    { t: 13.9, txt: 'Chaque endroit cache de nouveaux mots et des défis à relever !' },
+    { t: 17.45, txt: 'Tiens, regarde… Salma et Adam sont au parc.' },
+    { t: 21.0, txt: 'Allons les rejoindre !' }
   ],
-  /* La vidéo et ses repères. La place de chaque étiquette sur la vidéo est dans themes[].pin (x %, y %),
-     choisie pour qu'aucune n'en recouvre une autre. Les lieux apparaissent par groupes (de … à …, un toutes les « pas » secondes),
-     du côté que Kamal ne cache pas. */
-  entree: { video: 'video/entree3.mp4', signature: 'Écoute. Répète. Parle arabe !', cta: 'Je découvre Noor !',
-    groupes: [
-      { de: 4.7, a: 7.4,  pas: 0.42, ids: ['vacances', 'hopital', 'ecole', 'rencontre'] },
-      { de: 8.9, a: 13.4, pas: 0.75, ids: ['voyage', 'mosquee', 'marche', 'famille'] }
-    ],
-    /* la liaison vers la scène 2 : quand Kamal présente Salma et Adam, le lieu « La rencontre » s'allume seul (place x %, y % sur la vidéo) */
-    cible: { id: 'rencontre', de: 13.9, pin: [15, 71] } },
+  /* Les lieux du village (nom arabe et français) et le moment où chacun s'allume. La place de chaque étiquette
+     est dans themes[].pin (x %, y %). « cible » : le parc, qui s'allume seul avant le zoom vers la fontaine. */
+  entree: { video: 'video/entree4.mp4', cta: 'C’est parti !', sous: 'Touche pour commencer',
+    lieux: {
+      ecole:     { ar: 'الْمَدْرَسَةُ', fr: 'L’école',    de: 10.1, pin: [10, 52] },
+      marche:    { ar: 'السُّوقُ',     fr: 'Le marché',  de: 11.35, pin: [86, 49] },
+      voyage:    { ar: 'الْمَطَارُ',    fr: 'L’aéroport', de: 12.65, pin: [84, 28.5] },
+      vacances:  { ar: 'الشَّاطِئُ',    fr: 'La plage',   de: 14.0, pin: [11, 33] },
+      hopital:   { ar: 'الْمُسْتَشْفَى', fr: 'L’hôpital',  de: 14.6, pin: [10, 42.5] },
+      mosquee:   { ar: 'الْمَسْجِدُ',   fr: 'La mosquée', de: 15.2, pin: [86, 38] },
+      famille:   { ar: 'الْبَيْتُ',     fr: 'La maison',  de: 15.8, pin: [84, 65] },
+      rencontre: { ar: 'الْحَدِيقَةُ',   fr: 'Le parc',    de: 18.0, cible: true }
+    },
+    jusqua: 17.3, zoom: 21.9, pinParc: [11, 71] },
 
   /* Scène 2 de l'accueil : « Ma première conversation », dans le parc.
      Un fichier audio absent ne bloque rien : la scène continue sans cette voix. */
@@ -44,10 +53,13 @@ window.NOOR = {
       { q: 'adam',  t: [7.45, 9.26],  ar: 'وَأَنْتِ؟ مَا اسْمُكِ؟', tr: 'Wa anti ? Mā ismu<u>ki</u> ?', fr: 'Et toi ? Comment t’appelles-tu ? <em>(à une fille)</em>' },
       { q: 'salma', t: [9.70, 11.15], ar: 'أَنَا اسْمِي سَلْمَى', tr: 'Anā ismī Salmā', fr: 'Je m’appelle Salma.' }
     ],
-    question: { txt: 'Et toi, comment dis-tu bonjour en arabe ?', audio: 'audio/conv-question.mp3' },
+    /* la première conversation s'arrête après « court » répliques (les deux salutations) ; la suite est dans la mission 1 */
+    court: 2,
+    question: { txt: 'Et toi, comment dis-tu bonjour en arabe ?' },
     reponses: [
       { ar: 'السَّلَامُ عَلَيْكُمْ', ligne: 0, ok: true },
-      { ar: 'شُكْرًا', audio: 'audio/conv-shukran.mp3', lire: 'شكرا' }
+      { ar: 'شُكْرًا', audio: 'audio/conv-shukran.mp3', lire: 'شكرا',
+        corrige: { ar: 'شُكْرًا', txt: 'veut dire « merci ». Écoute encore comment Salma dit bonjour !', vid: [34.45, 40.55] } }
     ],
     bravo:   { ar: 'أَحْسَنْتْ !', txt: 'Bravo ! Tu viens d’apprendre ta première expression en arabe !', audio: 'audio/conv-bravo.mp3', vid: [26.45, 33.8] },
     presque: { txt: 'Presque ! Écoute encore une fois, tu vas y arriver !', audio: 'audio/conv-presque.mp3', vid: [21.85, 25.95] },
@@ -55,6 +67,12 @@ window.NOOR = {
     suite: 'Je continue l’aventure !'
   },
 
+  /* Écran « Ma première mission » (après le choix du compagnon) : la réussite de l'accueil est gardée,
+     et le bouton ouvre la suite de la conversation (les prénoms), sans tout recommencer. */
+  mission: { kick: 'Ma première mission', titre: 'Apprendre à me présenter',
+    etapes: ['Je sais dire bonjour', 'Je découvre comment dire mon prénom', 'J’apprends à demander un prénom', 'Je relève mon premier défi'],
+    sansEtoile: 'Je découvre comment dire bonjour',
+    cta: 'Apprendre à me présenter', revoir: 'Revoir la scène du début', chemin: 'Voir tout le chemin', reprise: 2 },
   /* Scène 3 de l'accueil : « Choisis ton compagnon d'aventure ».
      Les voix d'Oustad Kamal ne sont pas encore enregistrées : sans fichier, le texte s'affiche seul. */
   choix: {

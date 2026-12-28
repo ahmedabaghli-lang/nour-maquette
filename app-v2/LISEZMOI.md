@@ -3,6 +3,14 @@
 Ce dossier est la **nouvelle version en construction** ; la version de référence (v7) reste dans `maquette-noor-app/` et dans `_versions/maquette-noor-app-v7-2026-12-27/`.
 
 ## Accueil V2 — état au 27/12/2026 (22 h)
+- **ACCUEIL V3 (28/12, 15 h) — nouveau storyboard validé par Ahmed** :
+  1. *Ouverture* : Kamal au premier plan dans le village, un seul bouton « C'est parti ! » (il active le son).
+  2. *Bienvenue puis village* : une seule vidéo `video/entree4.mp4` (22 s). Kamal parle dans une bulle au-dessus de lui (plus de panneau blanc), les 8 lieux s'allument avec leur nom arabe et français (`entree.lieux` dans `app-data.js`), puis on zoome vers la fontaine.
+  3. *Au parc* : seulement les deux salutations (`conv.court`), puis la question. Erreur : Kamal explique « shukran veut dire merci ». Réussite : l'ancien message disparaît, étoile au compteur, « Ahsant ! » de Kamal.
+  4. *Compagnon* : inchangé.
+  5. *Ma première mission* (`vMission`, textes dans `mission`) : village, compagnon choisi, étoile gardée, « Je sais dire bonjour » coché ; le bouton ouvre la leçon directement à la 3ᵉ réplique (les prénoms). Sur le chemin : « Bonjour appris · 8 % » et « Continuer le cours » au lieu de 0 %.
+  - Vidéo de Kamal des bandeaux : `video/kamal6.mp4`. Mode démonstration : scènes 1 à 5.
+  - Reste à intégrer : la question de Salma et la joie des enfants en vidéo (fichiers non reçus). `entree3.mp4`, `entree2.mp4`, `kamal4.mp4`, `kamal5.mp4` ne servent plus.
 - **Liaison scène 1 → scène 2 (28/12, 13 h 40)** : la vidéo d'entrée est maintenant `video/entree3.mp4` (21 s). « On commence ? » est remplacé par « Viens, je te présente Salma et Adam ! Avec eux, tu écoutes, tu répètes… et tu parles arabe ! » ; pendant cette phrase, le lieu « La rencontre » s'allume seul (`entree.cible` dans `app-data.js`), puis le bouton zoome vers le parc. Kamal dit désormais « Ahsant ! Bravo !… » (forme valable pour fille et garçon ; vidéo `video/kamal5.mp4`, qui remplace `kamal4.mp4`).
 - **Oustad Kamal parle et bouge dans les scènes 2 et 3 (28/12, 11 h)** : une seule vidéo `video/kamal4.mp4` (26 s, fal.ai), affichée dans un médaillon du bandeau. Chaque phrase est un passage `vid: [début, fin]` dans `app-data.js` (`conv.bravo`, `conv.presque`, `choix.kamal1`, `choix.kamal2`). Son coupé : il s'anime en muet. Provisoire : le mot « Ahsanta » est mal prononcé dans la vidéo, donc le passage « bravo » commence à « Bravo ! » ; à refaire. Restent à intégrer : la question de Salma et la joie des deux enfants en vidéo.
 - **Mode démonstration (28/12, 10 h 20)** : ouvrir `index.html?demo=1`. Rien n'est gardé sur l'appareil. Un petit onglet gris sur le bord gauche de l'écran (réservé au présentateur) ouvre un panneau : aller à la scène 1, 2 ou 3 ou au chemin, rejouer la scène en cours, tout recommencer depuis le début. Au clavier : 1, 2, 3, 4, R, 0.

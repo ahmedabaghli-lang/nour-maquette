@@ -298,7 +298,7 @@ function summary(){
 }
 function endDuel(){if(st.keep){st.ex=st.keep.ex;st.exRes=st.keep.exRes;st.keep=null;}st.duel=false;document.body.classList.remove('duel');}
 window.Lesson={
-  start(i){if(st.duel)endDuel();if(i===0){st.line=0;}
+  start(i,ligne){if(st.duel)endDuel();if(i===0){st.line=Math.min(ligne||0,T.scene.length-1);}
     if(i===3&&st.exRes.filter(Boolean).length===T.exercice.length){st.ex=0;st.exRes=[];}
     go(i);},
   restart(){if(st.duel)endDuel();restart();},

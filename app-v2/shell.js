@@ -26,9 +26,9 @@ function show(id){
   S.view=id;$$('#shell .view').forEach(v=>v.classList.toggle('on',v.id===id));
   $('#tabs').classList.toggle('on',TABS.includes(id));
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id));
-  $('#shell').classList.toggle('sharp',id==='vEntree'||id==='vConv'||id==='vChoix');
+  $('#shell').classList.toggle('sharp',id==='vEntree'||id==='vConv'||id==='vChoix'||id==='vMission');
   document.body.classList.remove('lesson');
-  ({vEntree:rEntree,vConv:rConv,vChoix:rChoix,vPres:rPres,vAccueil:rAccueil,vTheme:rTheme,vProgres:rProgres,vParents:rParents,vDuel:rDuel})[id]();
+  ({vEntree:rEntree,vConv:rConv,vChoix:rChoix,vPres:rPres,vMission:rMission,vAccueil:rAccueil,vTheme:rTheme,vProgres:rProgres,vParents:rParents,vDuel:rDuel})[id]();
   $('#'+id).scrollTop=0;
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
@@ -65,62 +65,50 @@ function kParle(host,o,done){
 function kPret(host){const v=host&&host.querySelector('video');if(!v||!S.son||!v.paused)return;try{v.muted=false;const q=v.play();if(q&&q.then)q.then(()=>{if(kAud!==v)v.pause();}).catch(()=>{});}catch(e){}}
 const LOGO=`<img class="lg" src="assets/logo-sabirine-provisoire.png" alt="">`;
 let walkT=0,poseT=0;
-/* Scène 1 : « Bienvenue dans le monde de Noor ». Une vidéo d'Oustad Kamal dans le village ;
-   la page suit le temps de la vidéo pour les sous-titres et pour les lieux qui s'allument. */
+/* Scènes 1 et 2 de l'accueil V3 : une seule vidéo en plein écran. Kamal accueille (bulle au-dessus de lui),
+   présente le village (les lieux s'allument), puis on zoome vers la fontaine pour arriver au parc.
+   Un seul bouton au départ : il active le son et lance la vidéo depuis le début. */
 function rEntree(){
   clearTimeout(introT);clearTimeout(walkT);stopK();
-  const V=$('#vEntree'),M=A.marque,I=A.intro,E=A.entree,last=I.length-1;let cur=-1,parti=false,bloque=false;
-  V.className='view on vid v2';
+  const V=$('#vEntree'),M=A.marque,I=A.intro,E=A.entree,run=++cvRun;let cur=-1,parti=false,lance=false;
+  const vif=()=>run===cvRun&&S.view==='vEntree';
+  const pos=p=>`left:clamp(calc(50% - 50vw + 46px),${p[0]}%,calc(50% + 50vw - 46px));top:${p[1]}%`;
+  V.className='view on v3';
   V.innerHTML=`<div class="e-blur"></div>
-    <div class="stage" id="eS"><video class="e-bg" id="eV" src="${E.video}" poster="${E.video.replace('.mp4','.jpg')}" playsinline preload="auto"></video>
-      ${A.themes.map(t=>`<button class="pin2" data-id="${t.id}" data-ar="${t.ar}" style="left:clamp(calc(50% - 50vw + 58px),${(t.pin||t.lieu)[0]}%,calc(50% + 50vw - 58px));top:${(t.pin||t.lieu)[1]}%"><b class="ar">${t.ar}</b><span>${t.fr}</span></button>`).join('')}
-      ${E.cible?(t=>`<button class="pin2 cible" id="eCible" data-ar="${t.ar}" style="left:clamp(calc(50% - 50vw + 58px),${E.cible.pin[0]}%,calc(50% + 50vw - 58px));top:${E.cible.pin[1]}%"><b class="ar">${t.ar}</b><span>${t.fr}</span></button>`)(A.themes.find(t=>t.id===E.cible.id)):''}</div>
-    <header class="e-top"><div class="e-logo">${LOGO}<b>${M.nom}</b><span class="ar">${M.ar}</span></div><br><div class="e-sig">${E.signature}</div></header>
-    <div class="e-panel" id="eP">
-      <div class="e-say" id="eSay"><div class="e-who"><span class="kick">${M.prof}</span><span class="e-dots" id="eD">${I.map(()=>'<i></i>').join('')}</span><button id="eSon" class="e-son"></button><button id="eSkip">Passer ›</button></div><p id="eTxt">…</p></div>
-      <button class="e-cta" id="eGo">${E.cta} <span>→</span></button>
-      <div class="mq">Maquette · données fictives · rien n’est enregistré en ligne</div></div>`;
+    <div class="n-stage" id="eS"><video class="n-vid" id="eV" src="${E.video}" poster="${E.video.replace('.mp4','.jpg')}" playsinline preload="auto"></video>
+      ${A.themes.map(t=>{const l=E.lieux[t.id];return l?`<button class="pin2 ${l.cible?'cible':''}" data-id="${t.id}" data-ar="${l.ar}" style="${pos(l.cible?E.pinParc:(l.pin||t.pin||t.lieu))}"><b class="ar">${l.ar}</b><span>${l.fr}</span></button>`:'';}).join('')}
+      <div class="n-bub" id="eBub"><p id="eTxt"></p></div>
+      <div class="n-start" id="eStart"><button class="e-cta" id="eGo">${E.cta} <span>→</span></button><small>${E.sous}</small></div></div>
+    <header class="n-top"><div class="n-logo">${LOGO}<b>${M.nom}</b><span class="ar">${M.ar}</span></div>
+      <button id="eSon" class="n-ic" aria-label="Son">${S.son?'🔊':'🔇'}</button><button id="eSkip" class="n-skip">Passer ›</button></header>
+    <div class="n-mq">Maquette · données fictives · rien n’est enregistré en ligne</div>`;
   const v=$('#eV');
-  const bSon=()=>{const b=$('#eSon');if(!b)return;const off=bloque||!S.son;b.textContent=off?'🔇 Activer le son':'🔊 Son';b.classList.toggle('alerte',off);};
   function etat(t){
     let i=0;I.forEach((p,k)=>{if(t>=p.t)i=k;});
-    if(i!==cur){cur=i;const x=$('#eTxt');x.textContent=I[i].txt.replace('{nom}',M.nom);x.classList.remove('in');void x.offsetWidth;x.classList.add('in');
-      $$('#eD i').forEach((d,k)=>d.classList.toggle('on',k<=i));}
-    E.groupes.forEach(g=>g.ids.forEach((id,k)=>{const p=$(`.pin2[data-id="${id}"]`);if(!p)return;const t0=g.de+k*g.pas;
-      p.classList.toggle('on',t>=t0&&t<g.a);p.classList.toggle('hot',t>=t0&&t<t0+1.1);}));
-    /* la liaison : « La rencontre » s'allume seule pendant que Kamal présente Salma et Adam */
-    if(E.cible){const c=$('#eCible'),on=t>=E.cible.de;if(c)c.classList.toggle('on',on);V.classList.toggle('lien',on);}
-    const fin=t>=I[last].t;V.classList.toggle('end',fin);
-    $('#eSkip').textContent=t>=900?'↻ Revoir':'Passer ›';
+    if(i!==cur){cur=i;const x=$('#eTxt');x.textContent=I[i].txt.replace('{nom}',M.nom);x.classList.remove('in');void x.offsetWidth;x.classList.add('in');}
+    $$('#eS .pin2').forEach(p=>{const l=E.lieux[p.dataset.id];
+      const on=l.cible?t>=l.de:(t>=l.de&&t<E.jusqua);p.classList.toggle('on',on);p.classList.toggle('hot',!l.cible&&t>=l.de&&t<l.de+1.1);});
+    if(t>=E.zoom)part();
   }
-  v.ontimeupdate=()=>{if(S.view==='vEntree'&&!parti)etat(v.currentTime);};
-  v.onended=()=>etat(999);
-  v.onerror=()=>etat(999);
-  /* avec le son si le navigateur l'accepte, sinon en muet avec un bouton bien visible pour l'activer */
-  function lance(son){
-    kAud=v;v.muted=!son;try{v.currentTime=0;}catch(e){}cur=-1;etat(0);
-    const q=v.play();
-    if(q&&q.then)q.then(()=>{bloque=S.son&&!son;bSon();}).catch(()=>{if(son)lance(false);else{bloque=true;bSon();etat(999);}});
-    else bSon();
-  }
-  bSon();lance(S.son);
-  $('#eS').onclick=()=>{if(v.paused&&cur<last)v.play().catch(()=>{});};
-  $('#eSkip').onclick=e=>{e.stopPropagation();if($('#eSkip').textContent.includes('Revoir'))lance(S.son);else{try{v.pause();v.currentTime=Math.max(0,(v.duration||16)-.05);}catch(e){}etat(999);}};
-  $('#eSon').onclick=e=>{e.stopPropagation();const etaitBloque=bloque;
-    if(bloque||!S.son){S.son=true;bloque=false;v.muted=false;if(etaitBloque&&!v.ended)lance(true);}else{S.son=false;v.muted=true;}
-    garde('noor-son',S.son?'1':'0');bSon();};
-  /* toucher un lieu : son nom est dit en arabe (voix du téléphone, en attendant des voix enregistrées) */
-  $$('.pin2').forEach(p=>p.onclick=e=>{e.stopPropagation();if(!S.son||!window.speechSynthesis)return;
+  /* la fin : on avance vers la fontaine, puis on arrive dans le parc */
+  function part(){if(parti||!vif())return;parti=true;V.classList.add('zoom');walkT=setTimeout(()=>{if(vif()){stopK();show('vConv');}},900);}
+  v.ontimeupdate=()=>{if(vif()&&lance&&!parti)etat(v.currentTime);};
+  v.onended=()=>part();
+  v.onerror=()=>{if(lance)part();};
+  $('#eGo').onclick=()=>{if(lance)return;lance=true;V.classList.add('joue');
+    kAud=v;v.muted=!S.son;try{v.currentTime=0;}catch(e){}etat(0);
+    const q=v.play();if(q&&q.then)q.catch(()=>{v.muted=true;v.play().catch(()=>part());});};
+  $('#eSkip').onclick=()=>{parti=true;stopK();show('vConv');};
+  $('#eSon').onclick=()=>{S.son=!S.son;garde('noor-son',S.son?'1':'0');$('#eSon').textContent=S.son?'🔊':'🔇';v.muted=!S.son;};
+  $$('#eS .pin2').forEach(p=>p.onclick=()=>{if(!S.son||!window.speechSynthesis)return;
     try{const u=new SpeechSynthesisUtterance(p.dataset.ar);u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}});
-  /* le bouton est utilisable dès le début : on entre dans le village, vers le parc */
-  $('#eGo').onclick=()=>{if(parti)return;parti=true;clearTimeout(introT);V.classList.add('zoom');
-    walkT=setTimeout(()=>{stopK();show('vConv');},620);};
 }
 
 /* ---------- 2. « Ma première conversation » : Salma et Adam se saluent dans le parc,
    puis l'enfant répond à une question. Textes et voix : app-data.js (conv). ---------- */
 let cvRun=0;
 if(lu('noor-son')==='0')S.son=false;
+if(lu('noor-etoile')==='1')S.etoile=true;
 {const av=lu('noor-avatar');if(av&&A.avatars.some(a=>a.id===av)){S.avatar=av;S.choisi=true;}}
 function ding(ok){
   if(!S.son)return;
@@ -131,6 +119,7 @@ function ding(ok){
 }
 function rConv(){
   const C=A.conv,L=C.lignes,V=$('#vConv'),run=++cvRun;let fini=false,mode='film',segFin=0,segDone=null,curL=-2;
+  const NB=C.court||L.length,FIN=NB<L.length?L[NB-1].t[1]+.35:1e9;
   const vif=()=>run===cvRun&&S.view==='vConv';
   const apres=(ms,fn)=>setTimeout(()=>{if(vif())fn();},ms);
   /* une voix à la fois ; si le son est coupé ou le fichier absent, on continue après un court délai */
@@ -148,9 +137,9 @@ function rConv(){
   V.className='view on';
   V.innerHTML=`<div class="cv-bg"></div>
     <div class="cv-vs" id="cvVs"><video id="cvV" src="${C.video}" poster="${C.video.replace('.mp4','.jpg')}" playsinline preload="auto"></video>
-      ${L.map((l,i)=>`<button class="bub ${l.q}" data-i="${i}" aria-label="Réécouter"><b class="ar">${l.ar}</b><i>${l.tr}</i><span>${l.fr}</span></button>`).join('')}
+      ${L.slice(0,NB).map((l,i)=>`<button class="bub ${l.q}" data-i="${i}" aria-label="Réécouter"><b class="ar">${l.ar}</b><i>${l.tr}</i><span>${l.fr}</span></button>`).join('')}
       <div class="cv-stars" id="cvSt"></div></div>
-    <div class="cv-top"><span class="cv-t">Ma première conversation</span><button id="cvSon" aria-label="Son">${S.son?'🔊':'🔇'}</button><button id="cvSkip">Passer ›</button></div>
+    <div class="cv-top"><span class="cv-t">Au parc</span><span class="cv-cnt" id="cvCnt">⭐ <b>${S.etoile?1:0}</b></span><button id="cvSon" aria-label="Son">${S.son?'🔊':'🔇'}</button><button id="cvSkip">Passer ›</button></div>
     <div class="cv-kamal" id="cvK">${KFACE('kamal-waving')}<div class="kb"><span class="kick">${A.marque.prof}</span><p id="cvKt"></p></div></div>
     <div class="cv-panel" id="cvP"></div>`;
   const v=$('#cvV');v.muted=!S.son;
@@ -159,7 +148,7 @@ function rConv(){
   /* la vidéo mène la scène : la bulle de la réplique en cours s'affiche au-dessus de l'enfant qui parle */
   v.ontimeupdate=()=>{if(!vif())return;const t=v.currentTime;
     if(mode==='seg'){if(t>=segFin){v.pause();mode='pause';const d=segDone;segDone=null;if(d)d();}return;}
-    if(mode==='film'){let i=-1;L.forEach((l,k)=>{if(t>=l.t[0]-.15&&t<l.t[1]+.45)i=k;});bulle(i);}};
+    if(mode==='film'){if(t>=FIN){v.pause();mode='pause';apres(250,question);return;}let i=-1;L.forEach((l,k)=>{if(k<NB&&t>=l.t[0]-.15&&t<l.t[1]+.45)i=k;});bulle(i);}};
   v.onended=()=>{if(!vif())return;if(mode==='film'){mode='pause';apres(350,question);}else if(mode==='seg'){mode='pause';const d=segDone;segDone=null;if(d)d();}};
   v.onerror=()=>{if(vif()&&mode==='film'){mode='pause';question();}};
   /* rejoue une seule réplique de la vidéo (pour réécouter, ou après une erreur) */
@@ -183,13 +172,18 @@ function rConv(){
       if(r.ligne!=null)seg(r.ligne,fin);else{try{v.pause();}catch(e){}mode='pause';dit(r,fin,1200);}});
     $$('#cvP .ans').forEach(c=>c.onclick=()=>{if(fini)return;kPret($('#cvK .kface'));const r=C.reponses[+c.dataset.i];r.ok?gagne(c):rate(c);});
   }
+  /* erreur : Kamal explique le mot choisi, puis on réécoute Salma */
   function rate(c){
     c.classList.remove('no');void c.offsetWidth;c.classList.add('no');ding(false);
-    kamal(C.presque,6200);
-    dit(C.presque,()=>seg(0,()=>bulle(-1)),1700);
+    const m=C.reponses[+c.dataset.i].corrige||C.presque;
+    kamal(m,8200);
+    dit(m,()=>{$('#cvK').classList.remove('on');seg(0,()=>bulle(-1));},1700);
   }
   function gagne(c){
-    fini=true;S.etoile=true;c.classList.add('yes');$$('#cvP .ans').forEach(x=>{if(x!==c)x.classList.add('out');});
+    fini=true;S.etoile=true;garde('noor-etoile','1');c.classList.add('yes');
+    /* un ancien message d'erreur disparaît tout de suite */
+    clearTimeout(kamal.t);$('#cvK').classList.remove('on');stopK();$$('#cvP .ans').forEach(x=>x.classList.remove('no'));
+    apres(900,()=>{const n=$('#cvCnt');if(n){n.querySelector('b').textContent='1';n.classList.add('pop');}});$$('#cvP .ans').forEach(x=>{if(x!==c)x.classList.add('out');});
     V.classList.add('win');ding(true);
     $('#cvSt').innerHTML=Array.from({length:14},(_,i)=>`<i style="--x:${Math.round(Math.cos(i/14*6.283)*(70+i%3*28))}px;--y:${Math.round(Math.sin(i/14*6.283)*(60+i%4*22))-40}px;--d:${(i%5*.06).toFixed(2)}s">${i%3?'⭐':'✨'}</i>`).join('');
     /* Adam répond au salut de l'enfant, puis Oustad Kamal félicite */
@@ -243,10 +237,10 @@ function rChoix(){
     $('#chGo').innerHTML=`${C.suite} <span>→</span>`;
     apres(450+C.atouts.length*600,()=>$('#chGo').classList.add('pret'));
   }
-  $('#chGo').onclick=()=>{if(!valide)valider();else{stopK();show('vAccueil');toast(AV[sel].nom+' t’accompagne. C’est parti !');}};
+  $('#chGo').onclick=()=>{if(!valide)valider();else{stopK();show('vMission');}};
   $('#chBack').onclick=()=>{valide=false;V.classList.remove('ok');$('#chBack').hidden=true;$('#chSt').innerHTML='';$('#chGo').classList.remove('pret');
     $$('#chA .ch-at').forEach(x=>x.classList.remove('on'));kamal(C.kamal1);marque();};
-  $('#chSkip').onclick=()=>{stopK();show('vAccueil');};
+  $('#chSkip').onclick=()=>{stopK();show('vMission');};
   marque();kamal(C.kamal1);requestAnimationFrame(()=>va(sel,false));
 }
 
@@ -282,9 +276,29 @@ function rPres(){
   });
 }
 
+/* ---------- « Ma première mission » : on retrouve le village, avec le compagnon choisi et l'étoile gagnée.
+   La réussite de l'accueil est gardée : le bouton ouvre la suite de la conversation (les prénoms). ---------- */
+const debut=()=>S.etoile&&!S.done.has(0)?(A.mission.reprise||0):0;
+function rMission(){
+  const M=A.mission,V=$('#vMission'),ok=S.etoile;
+  garde('noor-vu','1');
+  V.className='view on';
+  V.innerHTML=`<div class="m-bg"></div>
+    <header class="n-top"><div class="n-logo">${LOGO}<b>${A.marque.nom}</b><span class="ar">${A.marque.ar}</span></div><span class="cv-cnt ${ok?'pop':''}">⭐ <b>${ok?1:0}</b></span></header>
+    <div class="m-who"><img src="${img('kid-'+S.avatar)}" alt=""><span>${moi().nom}</span></div>
+    <div class="m-card"><span class="kick">${M.kick}</span><h2>${M.titre}</h2>
+      <ul class="m-list">${M.etapes.map((e,i)=>`<li class="${i===0&&ok?'ok':i===(ok?1:0)?'now':''}">${i===0&&!ok?M.sansEtoile:e}</li>`).join('')}</ul>
+      <button class="e-cta" id="mGo">${M.cta} <span>→</span></button>
+      <div class="m-links"><button id="mRe">↻ ${M.revoir}</button><button id="mAll">${M.chemin} ›</button></div></div>`;
+  $('#mGo').onclick=()=>openLesson(()=>Lesson.start(0,debut()));
+  $('#mRe').onclick=()=>show('vEntree');
+  $('#mAll').onclick=()=>show('vAccueil');
+}
+
 /* ---------- 3. accueil : le cours en cours, l'objectif du jour, puis le sommaire des thèmes ---------- */
 const OFF=[36,88,56,0,-60,-88,-36,24], OBJ=20;
-const pct=()=>Math.round(S.done.size/5*100);
+/* l'étoile de bienvenue compte déjà un peu : on n'affiche pas 0 % après l'accueil */
+const pct=()=>Math.round((S.done.size+(S.etoile&&!S.done.has(0)?.4:0))/5*100);
 function rAccueil(){
   const n=S.done.size,t=A.themes[0],next=[0,1,2,3,4].find(i=>!S.done.has(i)),fin=next===undefined;
   const mot=window.THEME.cles[0],fait=Math.min(S.xp,OBJ);
@@ -292,11 +306,11 @@ function rAccueil(){
     <header class="hd"><button class="logo-s" id="hLogo">${LOGO}<b>${A.marque.nom}</b></button>
       <div class="chips"><span class="chipx">🔥 ${A.eleve.serie}</span><button class="chipx hq-chip" data-h="points" aria-label="Comment gagner des points">⭐ ${S.xp} points <em>?</em></button><button class="info" id="hInfo" aria-label="Revoir la présentation">i</button></div></header>
     <section class="hero"><div class="htx"><span class="kick">Thème 1 · ${fin?'terminé':'en cours'}</span><h1>${t.fr}</h1><span class="ar">${t.ar}</span>
-      <div class="hbar"><i style="width:${pct()}%"></i></div><small>${n} étape${n>1?'s':''} sur 5 · ${pct()} %</small>${S.etoile?'<span class="bienv">🌟 Étoile de bienvenue</span>':''}</div>
+      <div class="hbar"><i style="width:${pct()}%"></i></div><small>${S.etoile&&!n?'Bonjour appris · ':''}${n} étape${n>1?'s':''} sur 5 · ${pct()} %</small>${S.etoile?'<span class="bienv">🌟 Étoile de bienvenue</span>':''}</div>
       <button class="hav" id="hAv" aria-label="Changer d’avatar"><img src="${img('kid-'+S.avatar)}" alt=""><span>${moi().nom} · changer</span></button></section>
     ${S.fam.cible&&!S.fam.cibleOk?`<button class="card2 fdefi" id="aDefi"><span class="dic">🎯</span><div><span class="kick">Défi de tes parents</span><b>Au moins ${S.fam.cible} bonnes réponses sur 6</b></div><span class="go2">RELEVER</span></button>`:''}
     <div class="card2 next"><div class="nx"><span class="tilex ar">${t.ar}</span><div><span class="kick">${fin?'Thème terminé':'Ton prochain cours'}</span><b>${fin?'Bravo, '+moi().nom+' !':A.etapes[next].nom}</b><i>${fin?'Le thème suivant arrive bientôt':'Étape '+(next+1)+' sur 5'}</i></div></div>
-      <button class="btn" id="aGo">${fin?'REVOIR LE THÈME':n?'CONTINUER LE COURS':'COMMENCER LE COURS'}</button></div>
+      <button class="btn" id="aGo">${fin?'REVOIR LE THÈME':n||S.etoile?'CONTINUER LE COURS':'COMMENCER LE COURS'}</button></div>
     <div class="card2 goal"><div class="ringx" style="--p:${fait/OBJ*100}"><b>${fait}</b><small>/ ${OBJ} points</small></div>
       <div><span class="kick">Objectif du jour</span><b>${fait>=OBJ?'Objectif atteint !':'Encore '+(OBJ-fait)+' points'}</b><i>environ 5 minutes en tout</i></div><button class="hq" data-h="objectif" aria-label="À quoi sert l’objectif du jour">?</button></div>
     <div class="card2 word"><span class="kick">L’expression du jour</span><div class="wd"><img class="km" src="${img('kamal-reading')}" alt=""><span class="ar">${mot.ar}</span><div><b>${mot.fr}</b><i>${mot.tr}</i></div><button class="spk" id="aSpk" aria-label="Écouter">🔊</button></div></div>
@@ -360,14 +374,14 @@ function rTheme(){
     <div class="spath" id="spath"><svg id="spathSvg" aria-hidden="true"></svg>
       ${A.etapes.map((e,i)=>{const done=S.done.has(i),isNext=i===next,x=i%2?64:-64;
         return `<button class="snode ${done?'done':isNext?'next':'later'} ${x<0?'lab-r':'lab-l'}" style="--x:${x}px" data-i="${i}">
-          <span class="stile"><span class="em">${e.ic}</span>${done?'<span class="ck">✓</span>':`<span class="nb">${i+1}</span>`}${isNext?`<span class="sgo">${n?'CONTINUER':'COMMENCER'}</span>`:''}</span>
+          <span class="stile"><span class="em">${e.ic}</span>${done?'<span class="ck">✓</span>':`<span class="nb">${i+1}</span>`}${isNext?`<span class="sgo">${n||S.etoile?'CONTINUER':'COMMENCER'}</span>`:''}</span>
           <span class="slab"><b>${e.nom}</b><i>${e.sous}</i><em>${done?'Fait · 10 points gagnés':'+10 points'}</em></span></button>`;}).join('')}
       <div class="finish ${next===undefined?'ok':''}"><img src="${img(next===undefined?'adam-celebrating':'adam-encouraging')}" alt=""><span>${next===undefined?'Thème terminé !':'Arrivée'}</span><img src="${img(next===undefined?'salma-celebrating':'salma-encouraging')}" alt=""></div>
     </div>
     ${next===undefined?'<button class="btn" id="tGo">REJOUER LE THÈME</button>':''}
     ${defiCard()}</div>`;
   $('#tBack').onclick=()=>show('vAccueil');
-  $$('#spath .snode').forEach(b=>b.onclick=()=>openLesson(()=>Lesson.start(+b.dataset.i)));
+  $$('#spath .snode').forEach(b=>b.onclick=()=>openLesson(()=>Lesson.start(+b.dataset.i,+b.dataset.i===0?debut():0)));
   if(next===undefined)$('#tGo').onclick=()=>openLesson(()=>Lesson.restart());
   $('#tDuel').onclick=()=>startDuel('enfant');
   if($('#tDuelP'))$('#tDuelP').onclick=()=>{S.pass=true;show('vDuel');};
@@ -484,18 +498,18 @@ $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function raz(){
   Object.assign(S,{xp:0,done:new Set(),sum:null,bilan:false,duel:null,duelWon:false,gate:false,slide:0,etoile:false,choisi:false,avatar:A.eleve.avatar,pick:5,pass:false});
   delete S.just;S.fam={cible:null,cibleOk:false,enfant:null,parent:null,tour:'enfant',gain:0,n:6};
-  if(!DEMO){try{localStorage.removeItem('noor-avatar');localStorage.removeItem('noor-vu');}catch(e){}}
+  if(!DEMO){try{localStorage.removeItem('noor-avatar');localStorage.removeItem('noor-vu');localStorage.removeItem('noor-etoile');}catch(e){}}
 }
 if(DEMO){
   const b=document.createElement('button'),p=document.createElement('div');
   b.id='demoBtn';b.setAttribute('aria-label','Mode démonstration');b.textContent='⋮';
   p.id='demoPan';
   p.innerHTML=`<div class="dp-in"><b>Mode démonstration</b><small>Réservé au présentateur · rien n’est enregistré</small>
-    <div class="dp-g"><button data-v="vEntree">1 · Bienvenue</button><button data-v="vConv">2 · Conversation</button><button data-v="vChoix">3 · Compagnon</button><button data-v="vAccueil">4 · Le chemin</button></div>
+    <div class="dp-g"><button data-v="vEntree">1 · Bienvenue</button><button data-v="vConv">2 · Au parc</button><button data-v="vChoix">3 · Compagnon</button><button data-v="vMission">4 · Mission</button><button data-v="vAccueil">5 · Le chemin</button></div>
     <button class="dp-w" data-a="rejouer">↻ Rejouer cette scène</button>
     <button class="dp-w dp-r" data-a="raz">⟲ Tout recommencer depuis le début</button>
     <button class="dp-w dp-x" data-a="fermer">Fermer</button>
-    <small>Au clavier : 1, 2, 3, 4 · R pour rejouer · 0 pour tout recommencer</small></div>`;
+    <small>Au clavier : 1 à 5 · R pour rejouer · 0 pour tout recommencer</small></div>`;
   document.body.append(b,p);
   const ferme=()=>p.classList.remove('on');
   const va=id=>{ferme();if(document.body.classList.contains('lesson')){try{Lesson.stop();}catch(e){}}show(id);};
@@ -503,10 +517,10 @@ if(DEMO){
   p.onclick=e=>{const t=e.target;if(t===p)return ferme();
     if(t.dataset.v)va(t.dataset.v);else if(t.dataset.a==='rejouer')va(S.view);else if(t.dataset.a==='raz'){raz();va('vEntree');}else if(t.dataset.a==='fermer')ferme();};
   document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key;
-    if(k==='1')va('vEntree');else if(k==='2')va('vConv');else if(k==='3')va('vChoix');else if(k==='4')va('vAccueil');else if(k==='r'||k==='R')va(S.view);else if(k==='0'){raz();va('vEntree');}});
+    if(k==='1')va('vEntree');else if(k==='2')va('vConv');else if(k==='3')va('vChoix');else if(k==='4')va('vMission');else if(k==='5')va('vAccueil');else if(k==='r'||k==='R')va(S.view);else if(k==='0'){raz();va('vEntree');}});
 }
 /* première visite : l'introduction complète ; ensuite on arrive sur le chemin (l'introduction se revoit
    avec le bouton « i » du chemin ou depuis l'espace parents). Raccourcis : ?scene=2, ?scene=3, ?demo=1. */
 try{const sc=new URLSearchParams(location.search).get('scene');
-  show(sc==='1'?'vEntree':sc==='2'?'vConv':sc==='3'?'vChoix':lu('noor-vu')==='1'?'vAccueil':'vEntree');}catch(e){show('vEntree');}
+  show(sc==='1'?'vEntree':sc==='2'?'vConv':sc==='3'?'vChoix':sc==='4'?'vMission':lu('noor-vu')==='1'?'vAccueil':'vEntree');}catch(e){show('vEntree');}
 })();

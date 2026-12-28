@@ -541,3 +541,64 @@ body.duel .steps{display:none}
 .pin2.cible::after{border-color:var(--sun)}
 @keyframes cible{50%{box-shadow:0 0 0 14px rgba(255,201,60,.25),0 6px 14px rgba(20,28,46,.25)}}
 @media (prefers-reduced-motion:reduce){.pin2.cible.on{animation:none}}
+
+/* ================= ACCUEIL V3 (28/12) : Kamal en plein écran, une bulle, un seul bouton ================= */
+#vEntree.v3{padding:0;overflow:hidden;background:#69cfe9}
+#vEntree.v3 .n-stage{position:absolute;top:0;left:50%;height:100dvh;width:calc(100dvh*9/16);transform:translateX(-50%);transform-origin:18% 76%;transition:transform .9s cubic-bezier(.5,0,.8,.4),opacity .9s ease-in;overflow:hidden}
+#vEntree.v3 .n-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#vEntree.v3.zoom .n-stage{transform:translateX(-50%) scale(3.2);opacity:0}
+#vEntree.v3.zoom .n-top,#vEntree.v3.zoom .n-mq,#vEntree.v3.zoom .n-bub{opacity:0;transition:opacity .3s}
+.n-top{position:absolute;left:0;right:0;top:0;z-index:8;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 0;max-width:min(100vw,calc(100dvh*9/16));margin:0 auto}
+.n-logo{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);border-radius:999px;padding:4px 12px 4px 6px;box-shadow:0 4px 12px rgba(20,28,46,.16);margin-right:auto;line-height:1}
+.n-logo .lg{height:26px;width:auto}
+.n-logo b{font-size:19px;font-weight:900;color:var(--navy)}
+.n-logo .ar{font-size:18px;color:var(--teal-ink);font-weight:700;border-left:2px solid #dfe6ee;padding-left:7px}
+.n-ic,.n-skip{flex:none;height:36px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 4px 12px rgba(20,28,46,.16);font-weight:900;color:var(--navy);font-size:13.5px;padding:0 13px}
+.n-ic{width:36px;padding:0;font-size:16px}
+#vEntree.v3:not(.joue) .n-skip{display:none}
+/* la bulle de Kamal : dans le ciel, juste au-dessus de lui */
+.n-bub{position:absolute;left:50%;top:14.5%;transform:translate(-50%,0) scale(.6);width:min(86vw,84%);max-width:420px;z-index:5;background:#fffdf8;border-radius:22px;padding:11px 16px;box-shadow:0 10px 24px rgba(20,28,46,.22);border:3px solid var(--teal);opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.4,1);text-align:center}
+.n-bub::after{content:"";position:absolute;left:50%;bottom:-11px;width:18px;height:18px;background:#fffdf8;border-right:3px solid var(--teal);border-bottom:3px solid var(--teal);transform:translateX(-50%) rotate(45deg);border-radius:0 0 5px 0}
+#vEntree.v3.joue .n-bub{opacity:1;transform:translate(-50%,0)}
+.n-bub p{margin:0;font-weight:900;font-size:clamp(16px,2.3dvh,20px);line-height:1.25;color:var(--navy);min-height:2.5em;display:flex;align-items:center;justify-content:center}
+.n-bub p.in{animation:fadein .3s ease-out}
+/* le seul bouton de l'écran d'ouverture : à la place de la bulle, il ne cache pas Kamal */
+.n-start{position:absolute;left:50%;top:13%;transform:translateX(-50%);width:min(80vw,78%);max-width:340px;z-index:6;text-align:center}
+.n-start .e-cta{height:60px;font-size:23px;border-radius:22px;animation:pulse 1.6s infinite}
+.n-start small{display:inline-block;margin-top:9px;font-weight:900;font-size:13px;color:#fff;background:rgba(15,60,80,.55);border-radius:999px;padding:4px 12px}
+#vEntree.v3.joue .n-start{display:none}
+.n-mq{position:absolute;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));z-index:6;text-align:center;font-size:10px;font-weight:700;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none}
+#vEntree.v3 .pin2{z-index:4}
+/* compteur d'étoiles (parc, mission) */
+.cv-cnt{flex:none;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 4px 12px rgba(20,28,46,.16);font-weight:900;font-size:14px;color:var(--navy)}
+.cv-cnt.pop{animation:cntpop .7s cubic-bezier(.3,1.6,.4,1);background:var(--sun)}
+@keyframes cntpop{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(-8deg)}100%{transform:scale(1)}}
+/* ---------- « Ma première mission » ---------- */
+#vMission{padding:0;overflow:hidden;background:#69cfe9}
+#vMission::before{content:"";position:absolute;inset:-24px;background:url(assets/village.webp) center/cover;filter:blur(20px)}
+.m-bg{position:absolute;top:0;left:50%;height:100dvh;width:calc(100dvh*9/16);transform:translateX(-50%);background:url(assets/village.webp) center top/cover no-repeat}
+.m-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 35%,rgba(255,253,248,.55) 62%,rgba(255,253,248,.9) 100%)}
+.m-who{position:absolute;left:max(8px,calc(50% - 100dvh*9/32 + 10px));bottom:calc(min(46dvh,400px) - 14px);z-index:2;display:flex;flex-direction:column;align-items:center;animation:mwho .8s cubic-bezier(.3,1.4,.4,1) both}
+.m-who img{height:min(30dvh,250px);filter:drop-shadow(0 8px 10px rgba(20,28,46,.25))}
+.m-who span{margin-top:-6px;background:var(--navy);color:#fff;font-weight:900;font-size:14px;border-radius:999px;padding:3px 14px}
+@keyframes mwho{from{opacity:0;transform:translateY(30px) scale(.8)}}
+.m-card{position:absolute;left:0;right:0;margin:0 auto;bottom:max(10px,env(safe-area-inset-bottom));width:min(94vw,500px,calc(100dvh*9/16 - 16px));box-sizing:border-box;z-index:3;background:#fffdf8;border-radius:26px;padding:14px 16px 12px;box-shadow:0 14px 34px rgba(20,28,46,.28);border:3px solid var(--sun);animation:fadein .5s .2s both}
+.m-card .kick{color:#b77b00}
+.m-card h2{margin:2px 0 8px;font-size:clamp(20px,3dvh,25px);font-weight:900;color:var(--navy);line-height:1.15}
+.m-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:5px}
+.m-list li{position:relative;padding:6px 10px 6px 38px;border-radius:13px;font-weight:800;font-size:14.5px;line-height:1.25;color:#7b8794;background:#f3f5f8}
+.m-list li::before{content:"";position:absolute;left:11px;top:50%;width:16px;height:16px;border-radius:50%;border:2.5px solid #c3ccd6;transform:translateY(-50%);box-sizing:border-box}
+.m-list li.ok{color:var(--navy);background:#e2f7ea}
+.m-list li.ok::before{content:"✓";border:0;background:#2bb062;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;width:18px;height:18px}
+.m-list li.now{color:var(--navy);background:#fff3cf;box-shadow:0 0 0 2px var(--sun) inset}
+.m-list li.now::before{border-color:var(--sun-d);background:var(--sun)}
+.m-links{display:flex;justify-content:space-between;gap:8px;margin-top:9px}
+.m-links button{font-weight:900;font-size:12.5px;color:var(--teal-ink);padding:4px 2px}
+#vMission .n-top{position:absolute}
+@media (max-height:700px){.m-who img{height:22dvh}.m-list li{font-size:13.5px;padding-top:5px;padding-bottom:5px}}
+@media (prefers-reduced-motion:reduce){#vEntree.v3 .n-stage{transition:opacity .4s}.n-start .e-cta,.cv-cnt.pop{animation:none}}
+
+#vEntree.v3 #eSon,#vEntree.v3 #eSon.alerte{background:rgba(255,255,255,.94);color:var(--navy);animation:none}
+#vEntree.v3 .pin2{padding:0 7px 3px}
+#vEntree.v3 .pin2 .ar{font-size:clamp(14px,1.8dvh,18px)}
+#vMission .n-top{max-width:min(100vw,calc(100dvh*9/16))}
