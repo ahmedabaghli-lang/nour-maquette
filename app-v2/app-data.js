@@ -12,7 +12,7 @@ window.NOOR = {
   /* Scène 1 de l'accueil : « Bienvenue dans le monde de Noor ».
      Ce que dit Oustad Kamal, avec le moment (t, en secondes) où chaque phrase commence dans la vidéo. */
   /* Oustad Kamal qui parle (scènes 2 et 3) : une seule vidéo, chaque phrase est un passage [début, fin] en secondes */
-  kamalVideo: 'video/kamal6.mp4',
+  kamalVideo: 'video/kamal7.mp4',
   /* ACCUEIL V3 — scènes 1 et 2 : une seule vidéo (video/entree4.mp4). Kamal accueille, présente le village,
      puis emmène l'enfant au parc. t = seconde de la vidéo où la phrase s'affiche dans la bulle. */
   intro: [
@@ -80,7 +80,7 @@ window.NOOR = {
   /* Scène 3 de l'accueil : « Choisis ton compagnon d'aventure ».
      Les voix d'Oustad Kamal ne sont pas encore enregistrées : sans fichier, le texte s'affiche seul. */
   choix: {
-    kamal1: { txt: 'Maintenant, c’est à toi de choisir ! Qui va t’accompagner dans ton aventure ?', audio: 'audio/choix-1.mp3', vid: [0.42, 6.25] },
+    kamal1: { txt: 'Maintenant, c’est à toi de choisir ! Qui va venir avec toi dans ton aventure ?', vid: [41.08, 47.0] },
     kamal2: { ar: 'بِسْمِ اللَّهِ', txt: 'Super ! Ton aventure commence maintenant ! Bismillah !', audio: 'audio/choix-2.mp3', vid: [7.5, 13.1] },
     atouts: [
       { ic: '🗺️', titre: 'Mon parcours', txt: 'Explore 8 univers et apprends de nouveaux mots.' },
