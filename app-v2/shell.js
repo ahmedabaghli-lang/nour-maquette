@@ -148,30 +148,37 @@ function rConv(){
   /* la vidéo mène la scène : la bulle de la réplique en cours s'affiche au-dessus de l'enfant qui parle */
   v.ontimeupdate=()=>{if(!vif())return;const t=v.currentTime;
     if(mode==='seg'){if(t>=segFin){v.pause();mode='pause';const d=segDone;segDone=null;if(d)d();}return;}
-    if(mode==='film'){if(t>=FIN){v.pause();mode='pause';apres(250,question);return;}let i=-1;L.forEach((l,k)=>{if(k<NB&&t>=l.t[0]-.15&&t<l.t[1]+.45)i=k;});bulle(i);}};
+    if(mode==='film'){const Q=C.question;
+      if(Q.vid){ /* enchaîné : le panneau monte pendant que Salma pose sa question, la vidéo s'arrête à la fin de sa phrase */
+        if(t>=Q.panneau&&!V.classList.contains('q'))question(true);
+        if(t>=Q.vid[1]){v.pause();mode='pause';return;}
+      }else if(t>=FIN){v.pause();mode='pause';apres(250,question);return;}
+      let i=-1;L.forEach((l,k)=>{if(k<NB&&t>=l.t[0]-.15&&t<l.t[1]+.45)i=k;});bulle(i);}};
   v.onended=()=>{if(!vif())return;if(mode==='film'){mode='pause';apres(350,question);}else if(mode==='seg'){mode='pause';const d=segDone;segDone=null;if(d)d();}};
   v.onerror=()=>{if(vif()&&mode==='film'){mode='pause';question();}};
+  /* un saut dans la vidéo se fait en fondu, pour éviter une coupure brusque */
+  const fondu=()=>{const e=$('#cvVs');e.classList.remove('saut');void e.offsetWidth;e.classList.add('saut');};
   /* rejoue une seule réplique de la vidéo (pour réécouter, ou après une erreur) */
   const seg=(i,done)=>{const l=L[i];stopK();try{speechSynthesis.cancel();}catch(e){}
-    mode='seg';segFin=l.t[1]+.1;segDone=()=>apres(250,()=>{if(done)done();});bulle(i);v.muted=!S.son;
+    mode='seg';segFin=l.t[1]+.1;segDone=()=>apres(250,()=>{if(done)done();});bulle(i);v.muted=!S.son;fondu();
     try{v.currentTime=Math.max(0,l.t[0]-.12);}catch(e){}
     const q=v.play();if(q&&q.then)q.catch(()=>{mode='pause';segDone=null;if(done)done();});};
   /* joue un passage [début, fin] de la vidéo (la question de Salma, la joie des enfants) */
   const passage=(t,done)=>{stopK();try{speechSynthesis.cancel();}catch(e){}
-    mode='seg';segFin=t[1];segDone=()=>{if(done)done();};bulle(-1);v.muted=!S.son;
+    mode='seg';segFin=t[1];segDone=()=>{if(done)done();};bulle(-1);v.muted=!S.son;fondu();
     try{v.currentTime=t[0];}catch(e){}
     const q=v.play();if(q&&q.then)q.catch(()=>{mode='pause';segDone=null;if(done)done();});};
   const film=()=>{fini=false;stopK();V.classList.remove('q','win');$('#cvP').classList.remove('on');$('#cvK').classList.remove('on');$('#cvSt').innerHTML='';
     mode='film';bulle(-1);try{v.currentTime=0;}catch(e){}lance(S.son);};
   function lance(son){v.muted=!son;const q=v.play();
     if(q&&q.then)q.catch(()=>{if(son){$('#cvSon').classList.add('alerte');$('#cvSon').textContent='🔇 Activer le son';lance(false);}else{mode='pause';question();}});}
-  function question(){
-    mode='pause';bulle(-1);V.classList.add('q');
+  function question(enchaine){
+    if(!enchaine)mode='pause';bulle(-1);V.classList.add('q');
     $('#cvP').innerHTML=`<div class="cv-q"><img src="${img('salma-talking')}" alt=""><p><span class="kick">Salma te demande</span>${C.question.txt}</p></div>
       <div class="cv-ans">${C.reponses.map((r,i)=>`<div class="acol"><button class="lis" data-i="${i}">🔊 Écouter</button><button class="ans" data-i="${i}"><b class="ar">${r.ar}</b><small>Je choisis</small></button></div>`).join('')}</div>
       <button class="cv-re" id="cvRe">↻ Revoir la conversation</button>`;
     $('#cvP').classList.add('on');
-    if(C.question.vid)passage(C.question.vid);else dit(C.question,null,10);
+    if(!enchaine){if(C.question.vid)passage(C.question.vid);else dit(C.question,null,10);}
     $('#cvRe').onclick=film;
     $$('#cvP .lis').forEach(b=>b.onclick=()=>{const r=C.reponses[+b.dataset.i],fin=()=>{b.classList.remove('on');bulle(-1);};b.classList.add('on');
       if(r.ligne!=null)seg(r.ligne,fin);else{try{v.pause();}catch(e){}mode='pause';dit(r,fin,1200);}});

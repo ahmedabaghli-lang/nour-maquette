@@ -602,3 +602,9 @@ body.duel .steps{display:none}
 #vEntree.v3 .pin2{padding:0 7px 3px}
 #vEntree.v3 .pin2 .ar{font-size:clamp(14px,1.8dvh,18px)}
 #vMission .n-top{max-width:min(100vw,calc(100dvh*9/16))}
+
+/* saut dans la vidéo du parc : court fondu */
+.cv-vs.saut video{animation:cvSaut .45s ease-out}
+@keyframes cvSaut{from{opacity:.15}to{opacity:1}}
+/* sur ordinateur, les commandes du haut restent dans le cadre de la scène */
+.cv-top{max-width:min(100vw,calc(100dvh*9/16));margin:0 auto}
