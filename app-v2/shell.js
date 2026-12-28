@@ -51,7 +51,7 @@ function rEntree(){
   V.className='view on vid v2';
   V.innerHTML=`<div class="e-blur"></div>
     <div class="stage" id="eS"><video class="e-bg" id="eV" src="${E.video}" poster="${E.video.replace('.mp4','.jpg')}" playsinline preload="auto"></video>
-      ${A.themes.map(t=>`<button class="pin2" data-id="${t.id}" data-ar="${t.ar}" style="left:clamp(calc(50% - 50vw + 64px),${t.lieu[0]}%,calc(50% + 50vw - 64px));top:${t.lieu[1]}%"><b class="ar">${t.ar}</b><span>${t.fr}</span></button>`).join('')}</div>
+      ${A.themes.map(t=>`<button class="pin2" data-id="${t.id}" data-ar="${t.ar}" style="left:clamp(calc(50% - 50vw + 58px),${(t.pin||t.lieu)[0]}%,calc(50% + 50vw - 58px));top:${(t.pin||t.lieu)[1]}%"><b class="ar">${t.ar}</b><span>${t.fr}</span></button>`).join('')}</div>
     <header class="e-top"><div class="e-logo">${LOGO}<b>${M.nom}</b><span class="ar">${M.ar}</span></div><br><div class="e-sig">${E.signature}</div></header>
     <div class="e-panel" id="eP">
       <div class="e-say" id="eSay"><div class="e-who"><span class="kick">${M.prof}</span><span class="e-dots" id="eD">${I.map(()=>'<i></i>').join('')}</span><button id="eSon" class="e-son"></button><button id="eSkip">Passer ›</button></div><p id="eTxt">…</p></div>

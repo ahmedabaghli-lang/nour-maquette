@@ -17,7 +17,8 @@ window.NOOR = {
     { t: 7.7,  txt: 'Ensemble, nous allons apprendre à parler arabe dans les situations de tous les jours.' },
     { t: 13.6, txt: 'On commence ?' }
   ],
-  /* La vidéo et ses repères : les lieux apparaissent par groupes (de … à …, un toutes les « pas » secondes),
+  /* La vidéo et ses repères. La place de chaque étiquette sur la vidéo est dans themes[].pin (x %, y %),
+     choisie pour qu'aucune n'en recouvre une autre. Les lieux apparaissent par groupes (de … à …, un toutes les « pas » secondes),
      du côté que Kamal ne cache pas. */
   entree: { video: 'video/entree2.mp4', signature: 'Écoute. Répète. Parle arabe !', cta: 'Je découvre Noor !',
     groupes: [
@@ -101,27 +102,27 @@ window.NOOR = {
 
   /* Le chemin des thèmes. Seul le premier est développé dans la maquette. */
   themes: [
-    { id: 'rencontre', lieu: [20, 67.5], ic: '👋', fr: 'La rencontre', ar: 'اللِّقَاءُ',
+    { id: 'rencontre', lieu: [20, 67.5], pin: [17, 68], ic: '👋', fr: 'La rencontre', ar: 'اللِّقَاءُ',
       desc: 'Se dire bonjour, se présenter, tenir une conversation simple.' },
-    { id: 'famille', lieu: [77, 62.5], ic: '👨‍👩‍👧', fr: 'La famille', ar: 'الْعَائِلَةُ', bientot: true,
+    { id: 'famille', lieu: [77, 62.5], pin: [80, 59], ic: '👨‍👩‍👧', fr: 'La famille', ar: 'الْعَائِلَةُ', bientot: true,
       desc: 'Présenter les personnes de ta famille.',
       buts: ['Présenter tes parents', 'Parler de tes frères et sœurs', 'Dire ton âge'] },
-    { id: 'ecole', lieu: [21, 54], ic: '🏫', fr: 'L’école', ar: 'الْمَدْرَسَةُ', bientot: true,
+    { id: 'ecole', lieu: [21, 54], pin: [13, 50.5], ic: '🏫', fr: 'L’école', ar: 'الْمَدْرَسَةُ', bientot: true,
       desc: 'Ta première journée en classe.',
       buts: ['Nommer les affaires de ton cartable', 'Parler à ta maîtresse', 'Compter jusqu’à 10'] },
-    { id: 'marche', lieu: [79, 52.5], ic: '🛒', fr: 'Le marché', ar: 'السُّوقُ', bientot: true,
+    { id: 'marche', lieu: [79, 52.5], pin: [80, 47.5], ic: '🛒', fr: 'Le marché', ar: 'السُّوقُ', bientot: true,
       desc: 'Faire les courses avec tes parents.',
       buts: ['Nommer les fruits et les légumes', 'Demander un prix', 'Dire merci et s’il te plaît'] },
-    { id: 'hopital', lieu: [23, 44.5], ic: '🏥', fr: 'L’hôpital', ar: 'الْمُسْتَشْفَى', bientot: true,
+    { id: 'hopital', lieu: [23, 44.5], pin: [27, 41.5], ic: '🏥', fr: 'L’hôpital', ar: 'الْمُسْتَشْفَى', bientot: true,
       desc: 'Une visite chez le docteur.',
       buts: ['Dire où tu as mal', 'Nommer les parties du corps', 'Comprendre le docteur'] },
-    { id: 'mosquee', lieu: [78, 40.5], ic: '🕌', fr: 'La mosquée', ar: 'الْمَسْجِدُ', bientot: true,
+    { id: 'mosquee', lieu: [78, 40.5], pin: [82, 36.5], ic: '🕌', fr: 'La mosquée', ar: 'الْمَسْجِدُ', bientot: true,
       desc: 'Une visite à la mosquée.',
       buts: ['Saluer en entrant', 'Nommer ce que tu vois', 'Les mots de la politesse'] },
-    { id: 'vacances', lieu: [17, 37.5], ic: '🏖️', fr: 'Les vacances', ar: 'الْعُطْلَةُ', bientot: true,
+    { id: 'vacances', lieu: [17, 37.5], pin: [13, 32.5], ic: '🏖️', fr: 'Les vacances', ar: 'الْعُطْلَةُ', bientot: true,
       desc: 'Raconter tes vacances.',
       buts: ['Parler de la mer et de la montagne', 'Dire le temps qu’il fait', 'Raconter ta journée'] },
-    { id: 'voyage', lieu: [80, 32], ic: '✈️', fr: 'Le voyage', ar: 'السَّفَرُ', bientot: true,
+    { id: 'voyage', lieu: [80, 32], pin: [80, 27], ic: '✈️', fr: 'Le voyage', ar: 'السَّفَرُ', bientot: true,
       desc: 'Un jour de voyage.',
       buts: ['À l’aéroport', 'Demander ton chemin', 'Les moyens de transport'] }
   ],
