@@ -625,3 +625,14 @@ body.duel .steps{display:none}
 .fdefi .hq{width:20px;height:20px;font-size:12px;margin-left:4px;vertical-align:1px}
 h2 .hq{vertical-align:middle;margin-left:4px}
 @media (max-height:700px){.m-who.duo img{height:20dvh}}
+
+/* ---------- le chemin : Oustad Kamal le présente, puis les thèmes (et des cases « à venir ») ---------- */
+.ak{display:flex;align-items:center;gap:12px;background:#fffdf8;border:3px solid var(--teal);border-radius:22px;padding:8px 14px 8px 8px;box-shadow:0 8px 18px rgba(20,28,46,.12);margin-top:4px}
+.ak .kface{width:76px;height:76px}
+.ak p{margin:1px 0 0;font-weight:900;font-size:16px;line-height:1.25;color:var(--navy)}
+.ak.parle{animation:akpop .5s cubic-bezier(.3,1.5,.4,1)}
+@keyframes akpop{from{transform:scale(.9);opacity:.4}}
+.node.vide{cursor:default;height:92px}
+.node.vide .medal{background:transparent;box-shadow:none;border:3px dashed #b9c4d0}
+.node.vide .medal .em{filter:none;opacity:.6;font-size:26px;color:#93a0b3;font-weight:900}
+.node.vide .lab b{opacity:.75;font-size:14px}

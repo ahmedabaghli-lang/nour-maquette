@@ -209,7 +209,7 @@ function rConv(){
     apres(1300,()=>{$('#cvP').innerHTML=`<div class="cv-rew"><span class="st">⭐</span><div><span class="kick">Récompense</span><b>${C.etoile}</b></div></div>
       <button class="e-cta" id="cvGo">${C.suite} <span>→</span></button>`;$('#cvGo').onclick=suite;});
   }
-  const suite=()=>{stopK();try{v.pause();}catch(e){}show(A.compagnon?'vChoix':'vMission');};
+  const suite=()=>{stopK();try{v.pause();}catch(e){}S.arrive=true;show(A.compagnon?'vChoix':SUITE);};
   $('#cvSkip').onclick=suite;
   $('#cvSon').onclick=()=>{const b=$('#cvSon'),bloque=b.classList.contains('alerte');S.son=bloque?true:!S.son;b.classList.remove('alerte');
     garde('noor-son',S.son?'1':'0');b.textContent=S.son?'🔊':'🔇';v.muted=!S.son;
@@ -255,10 +255,10 @@ function rChoix(){
     $('#chGo').innerHTML=`${C.suite} <span>→</span>`;
     apres(450+C.atouts.length*600,()=>$('#chGo').classList.add('pret'));
   }
-  $('#chGo').onclick=()=>{if(!valide)valider();else{stopK();show('vMission');}};
+  $('#chGo').onclick=()=>{if(!valide)valider();else{stopK();show(SUITE);}};
   $('#chBack').onclick=()=>{valide=false;V.classList.remove('ok');$('#chBack').hidden=true;$('#chSt').innerHTML='';$('#chGo').classList.remove('pret');
     $$('#chA .ch-at').forEach(x=>x.classList.remove('on'));kamal(C.kamal1);marque();};
-  $('#chSkip').onclick=()=>{stopK();show('vMission');};
+  $('#chSkip').onclick=()=>{stopK();show(SUITE);};
   marque();kamal(C.kamal1);requestAnimationFrame(()=>va(sel,false));
 }
 
@@ -294,6 +294,8 @@ function rPres(){
   });
 }
 
+/* après le parc (ou le choix du compagnon) : l'écran de mission s'il est activé, sinon le chemin des thèmes */
+const SUITE=A.ecranMission?'vMission':'vAccueil';
 /* ---------- « Ma première mission » : on retrouve le village, avec le compagnon choisi et l'étoile gagnée.
    La réussite de l'accueil est gardée : le bouton ouvre la suite de la conversation (les prénoms). ---------- */
 const debut=()=>S.etoile&&!S.done.has(0)?(A.mission.reprise||0):0;
@@ -320,9 +322,20 @@ const pct=()=>Math.round((S.done.size+(S.etoile&&!S.done.has(0)?.4:0))/5*100);
 function rAccueil(){
   const n=S.done.size,t=A.themes[0],next=[0,1,2,3,4].find(i=>!S.done.has(i)),fin=next===undefined;
   const mot=window.THEME.cles[0],fait=Math.min(S.xp,OBJ);
+  const CH=A.chemin,arrive=S.arrive;S.arrive=false;
   $('#vAccueil').innerHTML=`<div class="col">
     <header class="hd"><button class="logo-s" id="hLogo">${LOGO}<b>${A.marque.nom}</b></button>
       <div class="chips"><span class="chipx">🔥 ${A.eleve.serie}</span><button class="chipx hq-chip" data-h="points" aria-label="Comment gagner des points">⭐ ${S.xp} points <em>?</em></button><button class="info" id="hInfo" aria-label="Revoir la présentation">i</button></div></header>
+    <div class="ak" id="aK">${KFACE('kamal-waving',[CH.kamal.clip])}<div><span class="kick">Oustad Kamal</span><p>${CH.kamal.txt}</p></div></div>
+    <h2 class="sec">${CH.titre}</h2>
+    <div class="path" id="path"><svg id="pathSvg" aria-hidden="true"></svg>
+      ${A.themes.map((t,i)=>{const open=!t.bientot,x=OFF[i%OFF.length];
+        return `<button class="node ${open?'open':'lock'} ${x>=0?'lab-l':'lab-r'}" style="--x:${x}px" data-id="${t.id}">
+          <span class="medal"><span class="em">${t.ic}</span>${open?`<span class="ring">${pct()} %</span>`:'<span class="lk">🔒</span>'}</span>
+          <span class="lab"><span class="ar">${t.ar}</span><b>${t.fr}</b><i>${open?(n===5?'Terminé ✓':n?'Continuer':S.etoile?'Continuer':'Commencer'):'Bientôt'}</i></span></button>`;}).join('')}
+      ${Array.from({length:CH.aVenir||0},(_,k)=>{const x=OFF[(A.themes.length+k)%OFF.length];return `<div class="node lock vide ${x>=0?'lab-l':'lab-r'}" style="--x:${x}px"><span class="medal"><span class="em">…</span></span>${k===0?`<span class="lab"><b>${CH.aVenirTxt}</b></span>`:''}</div>`;}).join('')}
+      <img class="path-char" src="${img('adam-waving')}" alt="">
+    </div>
     <section class="hero"><div class="htx"><span class="kick">Thème 1 · ${fin?'terminé':'en cours'}</span><h1>${t.fr}</h1><span class="ar">${t.ar}</span>
       <div class="hbar"><i style="width:${pct()}%"></i></div><small>${S.etoile&&!n?'Bonjour appris · ':''}${n} étape${n>1?'s':''} sur 5 · ${pct()} %</small>${S.etoile?'<span class="bienv">🌟 Étoile de bienvenue</span>':''}</div>
       ${A.compagnon?`<button class="hav" id="hAv" aria-label="Changer d’avatar"><img src="${img('kid-'+S.avatar)}" alt=""><span>${moi().nom} · changer</span></button>`:`<div class="hav duo"><div><img src="${img('salma-waving')}" alt=""><img src="${img('adam-waving')}" alt=""></div><span>Salma et Adam</span></div>`}</section>
@@ -332,14 +345,6 @@ function rAccueil(){
     <div class="card2 goal"><div class="ringx" style="--p:${fait/OBJ*100}"><b>${fait}</b><small>/ ${OBJ} points</small></div>
       <div><span class="kick">Objectif du jour</span><b>${fait>=OBJ?'Objectif atteint !':'Encore '+(OBJ-fait)+' points'}</b><i>environ 5 minutes en tout</i></div><button class="hq" data-h="objectif" aria-label="À quoi sert l’objectif du jour">?</button></div>
     <div class="card2 word"><span class="kick">L’expression du jour</span><div class="wd"><img class="km" src="${img('kamal-reading')}" alt=""><span class="ar">${mot.ar}</span><div><b>${mot.fr}</b><i>${mot.tr}</i></div><button class="spk" id="aSpk" aria-label="Écouter">🔊</button></div></div>
-    <h2 class="sec">Tous les thèmes</h2>
-    <div class="path" id="path"><svg id="pathSvg" aria-hidden="true"></svg>
-      ${A.themes.map((t,i)=>{const open=!t.bientot,x=OFF[i%OFF.length];
-        return `<button class="node ${open?'open':'lock'} ${x>=0?'lab-l':'lab-r'}" style="--x:${x}px" data-id="${t.id}">
-          <span class="medal"><span class="em">${t.ic}</span>${open?`<span class="ring">${pct()} %</span>`:'<span class="lk">🔒</span>'}</span>
-          <span class="lab"><span class="ar">${t.ar}</span><b>${t.fr}</b><i>${open?(n===5?'Terminé ✓':n?'Continuer':'Commencer'):'Bientôt'}</i></span></button>`;}).join('')}
-      <img class="path-char" src="${img('adam-waving')}" alt="">
-    </div>
     <p class="foot">Chaque thème suit le même chemin, en 5 étapes. De nouveaux thèmes s’ajoutent au sommaire.</p></div>`;
   $('#hLogo').onclick=()=>show('vEntree');
   $('#hInfo').onclick=()=>show('vEntree');
@@ -347,7 +352,9 @@ function rAccueil(){
   if($('#hAv'))$('#hAv').onclick=()=>show('vProgres');
   if($('#aDefi'))$('#aDefi').onclick=()=>startDuel('enfant');
   $('#aSpk').onclick=()=>{try{new Audio(mot.audio).play().catch(()=>{});}catch(e){}};
-  $$('#path .node').forEach(b=>b.onclick=()=>{const t=A.themes.find(x=>x.id===b.dataset.id);if(t.bientot)sheet(t);else show('vTheme');});
+  $$('#path .node').forEach(b=>b.onclick=()=>{const t=A.themes.find(x=>x.id===b.dataset.id);if(!t)return;if(t.bientot)sheet(t);else show('vTheme');});
+  /* à l'arrivée depuis le parc, Oustad Kamal présente le chemin (une fois) */
+  if(arrive){$('#vAccueil').scrollTop=0;const h=$('#aK .kface');$('#aK').classList.add('parle');kParle(h,CH.kamal,()=>{const k=$('#aK');if(k)k.classList.remove('parle');});}
   requestAnimationFrame(()=>drawPath('vAccueil','#path','#path .medal','#pathSvg'));
 }
 /* trace le chemin qui relie les pastilles (sommaire des thèmes, et étapes d'un thème) */
@@ -452,7 +459,7 @@ function rProgres(){
     <div class="card2" ${A.compagnon?'':'hidden'}><h3>Mon avatar</h3><div class="avgrid">${A.avatars.map(a=>`<button class="avc ${a.id===S.avatar?'on':''}" data-id="${a.id}"><img src="${img('kid-'+a.id)}" alt=""><b>${a.nom}</b></button>`).join('')}</div></div>
     <div class="card2 lvl"><div class="lv"><b>Niveau ${nv.n} <button class="hq" data-h="points" aria-label="Comment gagner des points">?</button></b><span>⭐ ${S.xp} points</span></div><div class="bar"><i style="width:${nv.reste}%"></i></div><small>Encore ${100-nv.reste} points pour le niveau ${nv.n+1}</small></div>
     <div class="card2"><h3>🔥 ${A.eleve.serie} jours d’affilée <span class="ex">exemple</span> <button class="hq" data-h="objectif" aria-label="À quoi servent les jours d’affilée">?</button></h3><div class="week">${jours.map((j,i)=>`<span class="${i<A.eleve.serie?'on':''}">${j}</span>`).join('')}</div></div>
-    <div class="stats3"><div><b>${S.bilan?1:0}/${A.themes.length}</b>thèmes terminés</div><div><b>${s?s.acquis:0}/${s?s.nCles:7}</b>expressions acquises</div><div><b>${s?s.stars:0}/3</b>étoiles du thème</div></div>
+    <div class="stats3"><div><b>${S.bilan?1:0}</b>thème${S.bilan?'':'s'} terminé${S.bilan?'':'s'}</div><div><b>${s?s.acquis:0}/${s?s.nCles:7}</b>expressions acquises</div><div><b>${s?s.stars:0}/3</b>étoiles du thème</div></div>
     <div class="card2"><h3>Mes récompenses <button class="hq" data-h="recompenses" aria-label="Comment gagner les récompenses">?</button></h3><div class="badges">${A.badges.map(b=>`<div class="bdg ${badgeOk(b.id)?'ok':''}"><span>${b.ic}</span><b>${b.nom}</b><i>${b.comment}</i></div>`).join('')}</div></div>
     ${s&&s.review.length?`<div class="card2"><h3>À revoir</h3><ul class="rev">${s.review.map(x=>`<li><span>${x.fr}</span><span class="ar">${x.ar}</span></li>`).join('')}</ul></div>`:''}
     </div>`;
@@ -521,7 +528,7 @@ function raz(){
 if(DEMO){
   const b=document.createElement('button'),p=document.createElement('div');
   b.id='demoBtn';b.setAttribute('aria-label','Mode démonstration');b.textContent='⋮';
-  const DEMOV=[['vEntree','Bienvenue'],['vConv','Au parc']].concat(A.compagnon?[['vChoix','Compagnon']]:[],[['vMission','Mission'],['vAccueil','Le chemin']]);
+  const DEMOV=[['vEntree','Bienvenue'],['vConv','Au parc']].concat(A.compagnon?[['vChoix','Compagnon']]:[],(A.ecranMission?[['vMission','Mission']]:[]),[['vAccueil','Le chemin']]);
   p.id='demoPan';
   p.innerHTML=`<div class="dp-in"><b>Mode démonstration</b><small>Réservé au présentateur · rien n’est enregistré</small>
     <div class="dp-g">${DEMOV.map((x,i)=>`<button data-v="${x[0]}">${i+1} · ${x[1]}</button>`).join('')}</div>

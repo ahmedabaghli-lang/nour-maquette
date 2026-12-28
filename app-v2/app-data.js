@@ -75,6 +75,13 @@ window.NOOR = {
      Mettre true pour le remettre : la scène « Choisis ton compagnon » revient entre le parc et la mission. */
   compagnon: false,
 
+  /* Arrivée sur « Le chemin » après le parc (28/12) : Oustad Kamal présente le chemin des thèmes.
+     ecranMission: true remet l'écran « Ma première mission » entre le parc et le chemin.
+     aVenir : nombre de cases « à venir » dessinées après les thèmes connus, pour montrer que la liste n'est pas fermée. */
+  ecranMission: false,
+  chemin: { titre: 'Ton chemin', kamal: { txt: 'Voici ton chemin ! Plusieurs thèmes t’attendent. À toi de jouer !', clip: 'video/k-chemin.mp4' },
+    aVenir: 2, aVenirTxt: 'D’autres thèmes à venir' },
+
   /* Écran « Ma première mission » (après le choix du compagnon) : la réussite de l'accueil est gardée,
      et le bouton ouvre la suite de la conversation (les prénoms), sans tout recommencer. */
   mission: { kick: 'Ma première mission', titre: 'Apprendre à me présenter',
