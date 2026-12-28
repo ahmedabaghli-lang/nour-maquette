@@ -40,7 +40,7 @@ let arVoice=null, ttsNS=null, tok=0;
 function pickVoice(){try{const v=speechSynthesis.getVoices();arVoice=v.find(x=>/^ar/i.test(x.lang))||null;}catch(e){}}
 if(window.speechSynthesis){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}}
 if(window.claude&&claude.use){claude.use('tts').then(n=>ttsNS=n).catch(()=>{});}
-function stopVoice(){tok++;try{speechSynthesis.cancel();}catch(e){}try{ttsNS&&ttsNS.stop();}catch(e){}if(curAudio){curAudio.pause();curAudio=null;}}
+function stopVoice(){tok++;const sv=document.getElementById('scV');if(sv){try{sv.pause();}catch(e){}}try{speechSynthesis.cancel();}catch(e){}try{ttsNS&&ttsNS.stop();}catch(e){}if(curAudio){curAudio.pause();curAudio=null;}}
 let curAudio=null;
 function playUrl(u){return new Promise(r=>{curAudio=new Audio(u);curAudio.onended=r;curAudio.onerror=r;curAudio.play().catch(r);});}
 async function sayText(text,rate=.8){
@@ -112,6 +112,47 @@ $('#tgTr').onclick=e=>setToggle('no-tr',e.currentTarget);
 $('#tgFr').onclick=e=>setToggle('no-fr',e.currentTarget);
 
 /* =============== ÉCRAN 1 — LA SCÈNE =============== */
+/* ----- scène en vidéo (THEME.sceneVideo) : la vidéo joue, la bulle suit la réplique en cours ----- */
+const VID=!!T.sceneVideo;
+function scV(){
+  let v=$('#scV');
+  if(!v){const b=document.createElement('div');b.className='sc-vid';b.innerHTML=`<video id="scV" src="${T.sceneVideo}" poster="${T.sceneVideo.replace('.mp4','.jpg')}" playsinline preload="auto"></video>`;
+    $('#s1').prepend(b);$('#s1').classList.add('vid');v=$('#scV');
+    try{v.currentTime=Math.max(0,T.scene[st.line].t[0]-.05);}catch(e){}}
+  return v;
+}
+const quiTag=q=>{$('#s1').dataset.qui=q;};
+/* joue une seule réplique : du début à la fin de son passage */
+async function playLineV(){
+  const my=++tok,L=T.scene[st.line],v=scV(),W=L.mots,d=Math.max(.3,L.t[1]-L.t[0]);
+  quiTag(L.qui);$('#s1').classList.add('parle');
+  try{v.currentTime=Math.max(0,L.t[0]-.08);}catch(e){}
+  try{await v.play();}catch(e){$('#s1').classList.remove('parle');return false;}
+  while(my===tok&&!v.paused&&v.currentTime<L.t[1]+.12){
+    hl(Math.min(W.length-1,Math.max(0,Math.floor((v.currentTime-L.t[0])/d*W.length))));await sleep(50);}
+  if(my!==tok)return false;
+  v.pause();hl(-1);$('#s1').classList.remove('parle');return true;
+}
+/* joue toute la conversation d'un trait, sans arrêt entre les répliques */
+async function playAllV(){
+  const my=++tok,v=scV(),S=T.scene;st.auto=true;setPlayBtn();$('#s1').classList.add('parle');
+  if(st.line>=S.length-1&&v.currentTime>=S[S.length-1].t[1])st.line=0;
+  renderScene();
+  try{v.currentTime=Math.max(0,S[st.line].t[0]-.15);}catch(e){}
+  try{await v.play();}catch(e){st.auto=false;setPlayBtn();$('#s1').classList.remove('parle');return;}
+  const fin=S[S.length-1].t[1]+.35;
+  while(my===tok&&st.auto&&st.screen===0&&!v.ended&&v.currentTime<fin){
+    const t=v.currentTime;let i=st.line;
+    while(i<S.length-1&&t>=S[i+1].t[0]-.12)i++;
+    if(i!==st.line){st.line=i;renderScene();setPlayBtn();}
+    const L=S[i],W=L.mots,d=Math.max(.3,L.t[1]-L.t[0]);
+    if(t>=L.t[0]&&t<=L.t[1]+.15)hl(Math.min(W.length-1,Math.floor((t-L.t[0])/d*W.length)));else if(t>L.t[1])hl(-1);
+    await sleep(50);}
+  $('#s1').classList.remove('parle');
+  if(my!==tok)return;
+  v.pause();st.auto=false;
+  if(st.screen===0){if(v.ended||v.currentTime>=fin-.05)endScene();else setPlayBtn();}
+}
 function setChars(sp,pose,other,speaking){
   const o=sp==='salma'?'adam':'salma';
   $('#cSalma img').src=img('salma',sp==='salma'?pose:other);
@@ -125,7 +166,7 @@ function setChars(sp,pose,other,speaking){
 function setPlayBtn(){const b=$('#bPlay');b.classList.toggle('go',st.sceneEnd);b.textContent=st.sceneEnd?'Terminer ✓':st.auto?'⏸ Pause':'▶ Lire';}
 function renderScene(){
   const L=T.scene[st.line];
-  setChars(L.qui,L.pose,L.autre,false);
+  if(VID){scV();quiTag(L.qui);}else setChars(L.qui,L.pose,L.autre,false);
   $('#bubble').className='bubble from-'+L.qui;
   /* bulle épurée : l'arabe seul ; la prononciation et le sens d'un mot s'affichent quand on le touche */
   $('#bubble').innerHTML=`<div class="words">${L.mots.map((w,i)=>`<span class="w" data-i="${i}"><span class="wa">${w.ar}</span><span class="wt">${w.tr}</span><span class="wf">${w.fr}</span></span>`).join('')}</div>
@@ -136,11 +177,13 @@ function renderScene(){
 }
 function hl(i){$$('#bubble .w').forEach((w,k)=>{w.classList.toggle('on',k===i);if(i===-1)w.classList.add('done');if(i===-2)w.classList.remove('on');});}
 async function playLine(){
+  if(VID)return playLineV();
   const L=T.scene[st.line];setChars(L.qui,L.pose,L.autre,true);
   const ok=await speakWords(L.mots,hl,L.audio);
   setChars(L.qui,L.pose,L.autre,false);return ok;
 }
 async function playAll(){
+  if(VID)return playAllV();
   st.auto=true;setPlayBtn();
   while(st.auto&&st.screen===0){
     const ok=await playLine(); if(!ok||!st.auto)break;
@@ -149,7 +192,7 @@ async function playAll(){
   }
   st.auto=false;if(st.screen===0)setPlayBtn();
 }
-function endScene(){$$('.char').forEach(c=>c.classList.add('talker'));st.auto=false;st.sceneEnd=true;$('#cSalma img').src=img('salma','celebrating');$('#cAdam img').src=img('adam','celebrating');
+function endScene(){$$('.char').forEach(c=>c.classList.add('talker'));st.auto=false;st.sceneEnd=true;if(!VID){$('#cSalma img').src=img('salma','celebrating');$('#cAdam img').src=img('adam','celebrating');}
   $$('.char').forEach(c=>{c.classList.remove('dim','speaking');c.classList.add('jump');setTimeout(()=>c.classList.remove('jump'),1500);});sfx('ok');confetti(30);setPlayBtn();}
 $('#bPlay').onclick=()=>{
   if(st.sceneEnd){stopVoice();Shell.stepDone(0);return;}

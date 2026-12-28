@@ -3,6 +3,7 @@
 Ce dossier est la **nouvelle version en construction** ; la version de référence (v7) reste dans `maquette-noor-app/` et dans `_versions/maquette-noor-app-v7-2026-12-27/`.
 
 ## Accueil V2 — état au 27/12/2026 (22 h)
+- **Leçon « La rencontre » : la scène est maintenant une vidéo (28/12, 16 h 15)** : `video/lecon1.mp4` (27 s) = le clip du bonjour et des prénoms, suivi du clip « comment vas-tu » et « au revoir ». 12 répliques dans `data.js` (`scene`), chacune avec son passage `t: [début, fin]`. « Lire » joue toute la conversation d'un trait ; ◀ et ▶ jouent une réplique ; la bulle suit et on peut toujours toucher un mot. Les anciennes voix `audio/l01` à `l10.mp3` ne servent plus à la scène (elles servent encore aux mots clés et aux exercices). Sans `sceneVideo`, l'ancienne scène en images fonctionne toujours.
 - **ACCUEIL V3 (28/12, 15 h) — nouveau storyboard validé par Ahmed** :
   1. *Ouverture* : Kamal au premier plan dans le village, un seul bouton « C'est parti ! » (il active le son).
   2. *Bienvenue puis village* : une seule vidéo `video/entree4.mp4` (22 s). Kamal parle dans une bulle au-dessus de lui (plus de panneau blanc), les 8 lieux s'allument avec leur nom arabe et français (`entree.lieux` dans `app-data.js`), puis on zoome vers la fontaine.
