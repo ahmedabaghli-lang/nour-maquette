@@ -21,12 +21,12 @@ window.NOOR = {
     { t: 6.75, txt: 'Et si on apprenait à parler arabe ensemble ?' },
     { t: 10.0, txt: 'À l’école, au marché, en voyage…' },
     { t: 13.9, txt: 'Chaque endroit cache de nouveaux mots et des défis à relever !' },
-    { t: 17.45, txt: 'Tiens, regarde… Salma et Adam sont au parc.' },
-    { t: 21.0, txt: 'Allons les rejoindre !' }
+    { t: 17.2, txt: 'Tiens, regarde… Salma et Adam sont au parc.' },
+    { t: 21.15, txt: 'Allons les voir !' }
   ],
   /* Les lieux du village (nom arabe et français) et le moment où chacun s'allume. La place de chaque étiquette
      est dans themes[].pin (x %, y %). « cible » : le parc, qui s'allume seul avant le zoom vers la fontaine. */
-  entree: { video: 'video/entree4.mp4', cta: 'C’est parti !', sous: 'Touche pour commencer',
+  entree: { video: 'video/entree5.mp4', cta: 'C’est parti !', sous: 'Touche pour commencer',
     lieux: {
       ecole:     { ar: 'الْمَدْرَسَةُ', fr: 'L’école',    de: 10.1, pin: [10, 52] },
       marche:    { ar: 'السُّوقُ',     fr: 'Le marché',  de: 11.35, pin: [86, 49] },
@@ -35,9 +35,9 @@ window.NOOR = {
       hopital:   { ar: 'الْمُسْتَشْفَى', fr: 'L’hôpital',  de: 14.6, pin: [10, 42.5] },
       mosquee:   { ar: 'الْمَسْجِدُ',   fr: 'La mosquée', de: 15.2, pin: [86, 38] },
       famille:   { ar: 'الْبَيْتُ',     fr: 'La maison',  de: 15.8, pin: [84, 65] },
-      rencontre: { ar: 'الْحَدِيقَةُ',   fr: 'Le parc',    de: 18.0, cible: true }
+      rencontre: { ar: 'الْحَدِيقَةُ',   fr: 'Le parc',    de: 18.9, cible: true }
     },
-    jusqua: 17.3, zoom: 21.9, pinParc: [11, 71] },
+    jusqua: 17.1, zoom: 22.6, pinParc: [11, 71] },
 
   /* Scène 2 de l'accueil : « Ma première conversation », dans le parc.
      Un fichier audio absent ne bloque rien : la scène continue sans cette voix. */
