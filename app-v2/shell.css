@@ -608,3 +608,7 @@ body.duel .steps{display:none}
 @keyframes cvSaut{from{opacity:.15}to{opacity:1}}
 /* sur ordinateur, les commandes du haut restent dans le cadre de la scène */
 .cv-top{max-width:min(100vw,calc(100dvh*9/16));margin:0 auto}
+
+/* un fichier par phrase de Kamal : seul celui qui parle est visible */
+.kface.live video{opacity:0}
+.kface.live video.cur{opacity:1}

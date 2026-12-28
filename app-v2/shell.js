@@ -47,22 +47,24 @@ function sayFile(src,done,btnSel){
   const p=a.play();if(p&&p.then)p.then(()=>{if(b())b().hidden=true;}).catch(()=>{if(b()&&!a.error)b().hidden=false;end(false);});
 }
 function sayK(i,done){sayFile(`audio/kamal-${i+1}.mp3`,done,'#eSon');}
-/* Oustad Kamal qui parle dans un bandeau : on joue le passage o.vid de la vidéo A.kamalVideo dans le médaillon.
-   Son coupé : il s'anime quand même, en muet. Vidéo absente ou refusée : done(false) et l'appelant retombe sur le fichier audio. */
-const KFACE=pose=>`<span class="kface"><img src="${img(pose)}" alt=""><video src="${A.kamalVideo}" poster="${A.kamalVideo.replace('.mp4','.jpg')}" playsinline preload="auto"></video></span>`;
+/* Oustad Kamal qui parle dans un bandeau : chaque phrase est un petit fichier vidéo (o.clip), chargé d'avance
+   à l'ouverture de la scène pour qu'il démarre sans attendre. Son coupé : il s'anime quand même, en muet.
+   Vidéo absente ou refusée : done(false) et l'appelant retombe sur le fichier audio s'il existe. */
+const KFACE=(pose,clips)=>`<span class="kface"><img src="${img(pose)}" alt="">${(clips||[]).filter(Boolean).map(c=>`<video data-k="${c}" src="${c}" playsinline preload="auto"></video>`).join('')}</span>`;
+const kVid=(host,o)=>host&&o&&o.clip?host.querySelector(`video[data-k="${o.clip}"]`):null;
 function kParle(host,o,done){
-  stopK();const v=host&&host.querySelector('video');let fin=false;
-  const end=ok=>{if(fin)return;fin=true;if(v){v.ontimeupdate=null;v.onerror=null;try{v.pause();}catch(e){}}if(host)host.classList.remove('live');done(ok);};
-  if(!v||!o.vid||v.error)return end(false);
-  kAud=v;v.muted=!S.son;try{v.currentTime=o.vid[0];}catch(e){}
-  v.ontimeupdate=()=>{if(kAud!==v)return end(true);if(v.currentTime>=o.vid[1])end(true);};
+  stopK();const v=kVid(host,o);let fin=false;
+  const end=ok=>{if(fin)return;fin=true;if(v){v.ontimeupdate=null;v.onended=null;v.onerror=null;try{v.pause();}catch(e){}v.classList.remove('cur');}if(host)host.classList.remove('live');done(ok);};
+  if(!v||v.error)return end(false);
+  kAud=v;v.muted=!S.son;try{v.currentTime=0;}catch(e){}
+  v.ontimeupdate=()=>{if(kAud!==v)end(true);};
   v.onended=()=>end(true);v.onerror=()=>end(false);
-  const go=()=>{host.classList.add('live');};
+  const go=()=>{host.querySelectorAll('video').forEach(x=>x.classList.toggle('cur',x===v));host.classList.add('live');};
   const q=v.play();
   if(q&&q.then)q.then(go).catch(()=>{if(!v.muted){v.muted=true;const r=v.play();if(r&&r.then)r.then(go).catch(()=>end(false));else go();}else end(false);});else go();
 }
-/* à appeler dans un geste de l'enfant : autorise la vidéo de Kamal à parler un peu plus tard (iPhone) */
-function kPret(host){const v=host&&host.querySelector('video');if(!v||!S.son||!v.paused)return;try{v.muted=false;const q=v.play();if(q&&q.then)q.then(()=>{if(kAud!==v)v.pause();}).catch(()=>{});}catch(e){}}
+/* à appeler dans un geste de l'enfant : autorise cette phrase de Kamal à être dite un peu plus tard (iPhone) */
+function kPret(host,o){const v=kVid(host,o);if(!v||!S.son||!v.paused)return;try{v.muted=false;const q=v.play();if(q&&q.then)q.then(()=>{if(kAud!==v){v.pause();try{v.currentTime=0;}catch(e){}}}).catch(()=>{});}catch(e){}}
 const LOGO=`<img class="lg" src="assets/logo-sabirine-provisoire.png" alt="">`;
 let walkT=0,poseT=0;
 /* Scènes 1 et 2 de l'accueil V3 : une seule vidéo en plein écran. Kamal accueille (bulle au-dessus de lui),
@@ -125,7 +127,7 @@ function rConv(){
   /* une voix à la fois ; si le son est coupé ou le fichier absent, on continue après un court délai */
   const dit=(o,suite,attente)=>{
     let fait=false;const fin=()=>{if(!fait){fait=true;if(vif()&&suite)suite();}};
-    if(o.vid)return kParle($('#cvK .kface'),o,ok=>{if(ok)return apres(300,fin);ancien();});
+    if(o.clip)return kParle($('#cvK .kface'),o,ok=>{if(ok)return apres(300,fin);ancien();});
     ancien();
     function ancien(){
     if(!S.son||!o.audio){stopK();return apres(attente||1500,fin);}
@@ -140,7 +142,7 @@ function rConv(){
       ${L.slice(0,NB).map((l,i)=>`<button class="bub ${l.q}" data-i="${i}" aria-label="Réécouter"><b class="ar">${l.ar}</b><i>${l.tr}</i><span>${l.fr}</span></button>`).join('')}
       <div class="cv-stars" id="cvSt"></div></div>
     <div class="cv-top"><span class="cv-t">Au parc</span><span class="cv-cnt" id="cvCnt">⭐ <b>${S.etoile?1:0}</b></span><button id="cvSon" aria-label="Son">${S.son?'🔊':'🔇'}</button><button id="cvSkip">Passer ›</button></div>
-    <div class="cv-kamal" id="cvK">${KFACE('kamal-waving')}<div class="kb"><span class="kick">${A.marque.prof}</span><p id="cvKt"></p></div></div>
+    <div class="cv-kamal" id="cvK">${KFACE('kamal-waving',[C.bravo.clip].concat(C.reponses.map(r=>r.corrige&&r.corrige.clip)))}<div class="kb"><span class="kick">${A.marque.prof}</span><p id="cvKt"></p></div></div>
     <div class="cv-panel" id="cvP"></div>`;
   const v=$('#cvV');v.muted=!S.son;
   const bulle=i=>{if(i===curL)return;curL=i;$$('#cvVs .bub').forEach((b,k)=>b.classList.toggle('on',k===i));};
@@ -182,7 +184,7 @@ function rConv(){
     $('#cvRe').onclick=film;
     $$('#cvP .lis').forEach(b=>b.onclick=()=>{const r=C.reponses[+b.dataset.i],fin=()=>{b.classList.remove('on');bulle(-1);};b.classList.add('on');
       if(r.ligne!=null)seg(r.ligne,fin);else{try{v.pause();}catch(e){}mode='pause';dit(r,fin,1200);}});
-    $$('#cvP .ans').forEach(c=>c.onclick=()=>{if(fini)return;kPret($('#cvK .kface'));const r=C.reponses[+c.dataset.i];r.ok?gagne(c):rate(c);});
+    $$('#cvP .ans').forEach(c=>c.onclick=()=>{if(fini)return;const r=C.reponses[+c.dataset.i];if(r.ok)kPret($('#cvK .kface'),C.bravo);r.ok?gagne(c):rate(c);});
   }
   /* erreur : Kamal explique le mot choisi, puis on réécoute Salma */
   function rate(c){
@@ -201,7 +203,9 @@ function rConv(){
     $('#cvSt').innerHTML=Array.from({length:14},(_,i)=>`<i style="--x:${Math.round(Math.cos(i/14*6.283)*(70+i%3*28))}px;--y:${Math.round(Math.sin(i/14*6.283)*(60+i%4*22))-40}px;--d:${(i%5*.06).toFixed(2)}s">${i%3?'⭐':'✨'}</i>`).join('');
     /* Salma et Adam fêtent la bonne réponse, puis Oustad Kamal félicite */
     const bravo=()=>{bulle(-1);kamal(C.bravo);dit(C.bravo,null,10);};
-    apres(450,()=>C.joie?passage(C.joie,bravo):seg(1,bravo));
+    /* Kamal félicite pendant que les enfants fêtent encore, juste après leurs cris de joie */
+    if(C.joie){apres(350,()=>passage(C.joie,null));apres(350+(C.bravoApres||2400),bravo);}
+    else apres(450,()=>seg(1,bravo));
     apres(1300,()=>{$('#cvP').innerHTML=`<div class="cv-rew"><span class="st">⭐</span><div><span class="kick">Récompense</span><b>${C.etoile}</b></div></div>
       <button class="e-cta" id="cvGo">${C.suite} <span>→</span></button>`;$('#cvGo').onclick=suite;});
   }
@@ -222,12 +226,12 @@ function rChoix(){
   const vif=()=>run===cvRun&&S.view==='vChoix';
   const apres=(ms,fn)=>setTimeout(()=>{if(vif())fn();},ms);
   const kamal=o=>{const p=$('#chKt');p.innerHTML=(o.ar?`<b class="ar">${o.ar}</b> `:'')+o.txt;p.classList.remove('in');void p.offsetWidth;p.classList.add('in');
-    if(o.vid)kParle($('#vChoix .kface'),o,ok=>{if(!ok&&vif()&&S.son&&o.audio)sayFile(o.audio,()=>{});});
+    if(o.clip)kParle($('#vChoix .kface'),o,ok=>{if(!ok&&vif()&&S.son&&o.audio)sayFile(o.audio,()=>{});});
     else if(S.son&&o.audio)sayFile(o.audio,()=>{});else stopK();};
   V.className='view on';
   V.innerHTML=`<div class="ch-bg"></div>
     <div class="cv-top"><span class="cv-t">Mon compagnon d’aventure</span><button id="chSkip">Passer ›</button></div>
-    <div class="ch-kamal">${KFACE('kamal-inviting')}<div class="kb"><span class="kick">${A.marque.prof}</span><p id="chKt"></p></div></div>
+    <div class="ch-kamal">${KFACE('kamal-inviting',[C.kamal1.clip,C.kamal2.clip])}<div class="kb"><span class="kick">${A.marque.prof}</span><p id="chKt"></p></div></div>
     <div class="ch-zone"><button class="ch-ar g" id="chPrev" aria-label="Avatar précédent">‹</button><button class="ch-ar d" id="chNext" aria-label="Avatar suivant">›</button>
       <div class="ch-car" id="chCar">${AV.map((a,i)=>`<button class="ch-av" data-i="${i}"><span class="ok">✓</span><img src="${img('kid-'+a.id)}" alt=""><b>${a.nom}</b></button>`).join('')}</div>
       <div class="cv-stars" id="chSt"></div></div>

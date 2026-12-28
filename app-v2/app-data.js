@@ -11,8 +11,7 @@ window.NOOR = {
   /* Ce que dit Oustad Kamal sur l'écran d'entrée (ms = durée d'affichage) */
   /* Scène 1 de l'accueil : « Bienvenue dans le monde de Noor ».
      Ce que dit Oustad Kamal, avec le moment (t, en secondes) où chaque phrase commence dans la vidéo. */
-  /* Oustad Kamal qui parle (scènes 2 et 3) : une seule vidéo, chaque phrase est un passage [début, fin] en secondes */
-  kamalVideo: 'video/kamal7.mp4',
+/* Oustad Kamal qui parle (scènes 2 et 3) : un petit fichier vidéo par phrase (clip), chargé d'avance */
   /* ACCUEIL V3 — scènes 1 et 2 : une seule vidéo (video/entree4.mp4). Kamal accueille, présente le village,
      puis emmène l'enfant au parc. t = seconde de la vidéo où la phrase s'affiche dans la bulle. */
   intro: [
@@ -63,10 +62,11 @@ window.NOOR = {
     reponses: [
       { ar: 'السَّلَامُ عَلَيْكُمْ', ligne: 0, ok: true },
       { ar: 'شُكْرًا', audio: 'audio/conv-shukran.mp3', lire: 'شكرا',
-        corrige: { ar: 'شُكْرًا', txt: 'veut dire « merci ». Écoute encore comment Salma dit bonjour !', vid: [34.45, 40.55] } }
+        corrige: { ar: 'شُكْرًا', txt: 'veut dire « merci ». Écoute encore comment Salma dit bonjour !', clip: 'video/k-merci.mp4' } }
     ],
-    bravo:   { ar: 'أَحْسَنْتْ !', txt: 'Bravo ! Tu viens d’apprendre ta première expression en arabe !', audio: 'audio/conv-bravo.mp3', vid: [26.45, 33.8] },
-    presque: { txt: 'Presque ! Écoute encore une fois, tu vas y arriver !', audio: 'audio/conv-presque.mp3', vid: [21.85, 25.95] },
+    bravo:   { ar: 'أَحْسَنْتْ !', txt: 'Bravo ! Tu viens d’apprendre ta première expression en arabe !', clip: 'video/k-bravo.mp4' },
+    bravoApres: 2400, /* millisecondes après le début de la joie des enfants */
+    presque: { txt: 'Presque ! Écoute encore une fois, tu vas y arriver !' },
     etoile: 'Ta première étoile de bienvenue',
     suite: 'Je continue l’aventure !'
   },
@@ -80,8 +80,8 @@ window.NOOR = {
   /* Scène 3 de l'accueil : « Choisis ton compagnon d'aventure ».
      Les voix d'Oustad Kamal ne sont pas encore enregistrées : sans fichier, le texte s'affiche seul. */
   choix: {
-    kamal1: { txt: 'Maintenant, c’est à toi de choisir ! Qui va venir avec toi dans ton aventure ?', vid: [41.08, 47.0] },
-    kamal2: { ar: 'بِسْمِ اللَّهِ', txt: 'Super ! Ton aventure commence maintenant ! Bismillah !', audio: 'audio/choix-2.mp3', vid: [7.5, 13.1] },
+    kamal1: { txt: 'Maintenant, c’est à toi de choisir ! Qui va venir avec toi dans ton aventure ?', clip: 'video/k-choix1.mp4' },
+    kamal2: { ar: 'بِسْمِ اللَّهِ', txt: 'Super ! Ton aventure commence maintenant ! Bismillah !', clip: 'video/k-choix2.mp4' },
     atouts: [
       { ic: '🗺️', titre: 'Mon parcours', txt: 'Explore 8 univers et apprends de nouveaux mots.' },
       { ic: '⭐', titre: 'Mes récompenses', txt: 'Gagne des étoiles et progresse chaque jour.' },
