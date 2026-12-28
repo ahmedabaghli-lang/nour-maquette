@@ -469,3 +469,48 @@ body.duel .steps{display:none}
 #vEntree.v2.zoom .stage{transform:translateX(-50%) scale(2.6);opacity:0}
 #vEntree.v2.zoom .e-panel,#vEntree.v2.zoom .e-top{transition:opacity .3s;opacity:0}
 @media (prefers-reduced-motion:reduce){#vEntree.v2 .e-logo,.e-sig{animation:none;opacity:1}#vEntree.v2 .stage,.pin2{transition:none}}
+
+/* ---- scène 3 : « Choisis ton compagnon d'aventure » ---- */
+#vChoix{padding:0;overflow:hidden;background:#bfe9f5;flex-direction:column}
+#vChoix.on{display:flex}
+.ch-bg{position:absolute;inset:-20px;background:url(assets/accueil-route.webp) center 32%/cover;filter:blur(6px)}
+.ch-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,253,248,.55) 55%,#fffdf8 90%)}
+.ch-kamal{position:relative;z-index:2;flex:none;margin:max(56px,calc(env(safe-area-inset-top) + 52px)) auto 0;width:min(94vw,520px);display:flex;align-items:center;gap:10px;background:#fffdf8;border-radius:22px;padding:8px 14px 8px 8px;box-shadow:0 12px 28px rgba(20,28,46,.2);border:3px solid var(--teal)}
+.ch-kamal img{height:78px;flex:none}
+.ch-kamal p{margin:1px 0 0;font-weight:900;font-size:16px;line-height:1.25}
+.ch-kamal p.in{animation:fadein .35s ease-out}
+.ch-kamal .ar{font-size:21px;color:var(--teal-ink);font-weight:700;margin-right:4px}
+.ch-zone{position:relative;z-index:2;flex:1;min-height:0;display:flex}
+.ch-car{flex:1;min-width:0;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 calc(50% - 75px);-webkit-overflow-scrolling:touch}
+.ch-car::-webkit-scrollbar{display:none}
+.ch-av{flex:none;width:150px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;padding:8px 0 6px;-webkit-tap-highlight-color:transparent}
+.ch-av img{flex:1;min-height:0;max-width:185px;object-fit:contain;object-position:50% 100%;transform:scale(.7);transform-origin:50% 100%;opacity:.62;filter:saturate(.75) drop-shadow(0 8px 8px rgba(20,28,46,.2));transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .3s,filter .3s}
+.ch-av.on img{transform:scale(1);opacity:1;filter:drop-shadow(0 12px 10px rgba(20,28,46,.28))}
+.ch-av b{flex:none;margin-top:6px;font-size:13px;font-weight:900;color:#55657a;background:rgba(255,255,255,.88);border-radius:999px;padding:3px 12px;transition:all .3s}
+.ch-av.on b{font-size:19px;color:#fff;background:var(--navy);padding:4px 18px}
+.ch-av .ok{position:absolute;top:9%;right:6px;width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #fff,0 6px 12px rgba(20,28,46,.25);transform:scale(0);transition:transform .4s cubic-bezier(.3,1.7,.5,1);z-index:2}
+#vChoix.ok .ch-av.on .ok{transform:scale(1)}
+#vChoix.ok .ch-av.on img{animation:chJoie .5s ease-in-out 4 alternate}
+@keyframes chJoie{to{transform:translateY(-12px) scale(1.04)}}
+#vChoix.ok .ch-car{overflow-x:hidden}
+#vChoix.ok .ch-ar{opacity:0;pointer-events:none}
+.ch-ar{position:absolute;top:46%;z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 4px 12px rgba(20,28,46,.2);font-size:24px;font-weight:900;color:var(--navy);line-height:1;transition:opacity .3s}
+.ch-ar.g{left:8px}.ch-ar.d{right:8px}
+.ch-dots{position:relative;z-index:2;flex:none;display:flex;gap:5px;justify-content:center;margin:6px 0 2px}
+.ch-dots i{width:7px;height:7px;border-radius:50%;background:rgba(20,28,46,.18);transition:all .25s}
+.ch-dots i.on{background:var(--teal-d);width:18px;border-radius:4px}
+.ch-atouts{position:relative;z-index:2;flex:none;width:min(94vw,520px);margin:0 auto;display:flex;flex-direction:column;gap:6px;max-height:0;overflow:hidden;transition:max-height .5s ease}
+#vChoix.ok .ch-atouts{max-height:320px;padding-top:4px}
+#vChoix.ok .ch-dots{display:none}
+.ch-at{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:7px 12px;box-shadow:0 4px 12px rgba(20,28,46,.1);opacity:0;transform:translateX(-26px);transition:opacity .4s,transform .45s cubic-bezier(.3,1.4,.5,1)}
+.ch-at.on{opacity:1;transform:none}
+.ch-at .ic{flex:none;width:42px;height:42px;border-radius:13px;background:#e3f6f4;display:flex;align-items:center;justify-content:center;font-size:23px}
+.ch-at.on .ic{animation:cvSpin .7s cubic-bezier(.3,1.5,.5,1)}
+.ch-at b{display:block;font-size:15px;font-weight:900;line-height:1.2}
+.ch-at span{font-size:12.5px;font-weight:700;color:#55657a;line-height:1.25}
+.ch-foot{position:relative;z-index:2;flex:none;width:min(94vw,520px);margin:8px auto 0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.ch-foot .e-cta.pret{animation:ctaPulse 1.3s ease-in-out infinite}
+.ch-foot .skip{margin-top:4px;padding:5px 12px;font-size:13px}
+.ch-foot .skip[hidden]{display:none}
+.bienv{display:inline-block;margin-top:6px;background:linear-gradient(135deg,#fff4c9,#ffe08a);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900;color:var(--navy)}
+@media (prefers-reduced-motion:reduce){.ch-av img,.ch-at,.ch-atouts{transition:none}#vChoix.ok .ch-av.on img,.ch-foot .e-cta.pret{animation:none}}

@@ -6,7 +6,7 @@
    ===================================================================== */
 (function(){
 const A=window.NOOR, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const S={xp:0,done:new Set(),sum:null,bilan:false,duel:null,duelWon:false,gate:false,slide:0,etoile:false,son:true,view:'vEntree',avatar:A.eleve.avatar,pick:5,pass:false,fam:{cible:null,cibleOk:false,enfant:null,parent:null,tour:'enfant',gain:0,n:6}};
+const S={xp:0,done:new Set(),sum:null,bilan:false,duel:null,duelWon:false,gate:false,slide:0,etoile:false,son:true,choisi:false,view:'vEntree',avatar:A.eleve.avatar,pick:5,pass:false,fam:{cible:null,cibleOk:false,enfant:null,parent:null,tour:'enfant',gain:0,n:6}};
 const TABS=['vAccueil','vProgres','vParents'];
 const img=n=>`assets/${n}.webp`;
 const moi=()=>A.avatars.find(a=>a.id===S.avatar), adv=()=>A.avatars.find(a=>a.id===(S.avatar==='ines'?'lina':'ines'));
@@ -20,9 +20,9 @@ function show(id){
   S.view=id;$$('#shell .view').forEach(v=>v.classList.toggle('on',v.id===id));
   $('#tabs').classList.toggle('on',TABS.includes(id));
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id));
-  $('#shell').classList.toggle('sharp',id==='vEntree'||id==='vConv');
+  $('#shell').classList.toggle('sharp',id==='vEntree'||id==='vConv'||id==='vChoix');
   document.body.classList.remove('lesson');
-  ({vEntree:rEntree,vConv:rConv,vPres:rPres,vAccueil:rAccueil,vTheme:rTheme,vProgres:rProgres,vParents:rParents,vDuel:rDuel})[id]();
+  ({vEntree:rEntree,vConv:rConv,vChoix:rChoix,vPres:rPres,vAccueil:rAccueil,vTheme:rTheme,vProgres:rProgres,vParents:rParents,vDuel:rDuel})[id]();
   $('#'+id).scrollTop=0;
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
@@ -95,7 +95,7 @@ function rEntree(){
 /* ---------- 2. « Ma première conversation » : Salma et Adam se saluent dans le parc,
    puis l'enfant répond à une question. Textes et voix : app-data.js (conv). ---------- */
 let cvRun=0;
-try{if(localStorage.getItem('noor-son')==='0')S.son=false;}catch(e){}
+try{if(localStorage.getItem('noor-son')==='0')S.son=false;const av=localStorage.getItem('noor-avatar');if(av&&A.avatars.some(a=>a.id===av)){S.avatar=av;S.choisi=true;}}catch(e){}
 function ding(ok){
   if(!S.son)return;
   try{const C=window.AudioContext||window.webkitAudioContext,c=ding.c||(ding.c=new C()),t=c.currentTime;
@@ -168,7 +168,7 @@ function rConv(){
     apres(1300,()=>{$('#cvP').innerHTML=`<div class="cv-rew"><span class="st">⭐</span><div><span class="kick">Récompense</span><b>${C.etoile}</b></div></div>
       <button class="e-cta" id="cvGo">${C.suite} <span>→</span></button>`;$('#cvGo').onclick=suite;});
   }
-  const suite=()=>{stopK();try{v.pause();}catch(e){}show('vAccueil');if(S.etoile)toast('⭐ '+C.etoile+' est gagnée');};
+  const suite=()=>{stopK();try{v.pause();}catch(e){}show('vChoix');};
   $('#cvSkip').onclick=suite;
   $('#cvSon').onclick=()=>{const b=$('#cvSon'),bloque=b.classList.contains('alerte');S.son=bloque?true:!S.son;b.classList.remove('alerte');
     try{localStorage.setItem('noor-son',S.son?'1':'0');}catch(e){}b.textContent=S.son?'🔊':'🔇';v.muted=!S.son;
@@ -177,7 +177,50 @@ function rConv(){
   apres(900,()=>lance(S.son));
 }
 
-/* ---------- 3. présentation (les 4 cartes, rangée dans l'espace parents) ---------- */
+/* ---------- 3. « Choisis ton compagnon d'aventure » : les 6 avatars dans un carrousel,
+   puis les trois atouts de l'application et le départ. Textes : app-data.js (choix). ---------- */
+function rChoix(){
+  const C=A.choix,AV=A.avatars,V=$('#vChoix'),run=++cvRun;let valide=false;
+  let sel=S.choisi?Math.max(0,AV.findIndex(a=>a.id===S.avatar)):2;
+  const vif=()=>run===cvRun&&S.view==='vChoix';
+  const apres=(ms,fn)=>setTimeout(()=>{if(vif())fn();},ms);
+  const kamal=o=>{const p=$('#chKt');p.innerHTML=(o.ar?`<b class="ar">${o.ar}</b> `:'')+o.txt;p.classList.remove('in');void p.offsetWidth;p.classList.add('in');
+    if(S.son&&o.audio)sayFile(o.audio,()=>{});else stopK();};
+  V.className='view on';
+  V.innerHTML=`<div class="ch-bg"></div>
+    <div class="cv-top"><span class="cv-t">Mon compagnon d’aventure</span><button id="chSkip">Passer ›</button></div>
+    <div class="ch-kamal"><img src="${img('kamal-inviting')}" alt=""><div class="kb"><span class="kick">${A.marque.prof}</span><p id="chKt"></p></div></div>
+    <div class="ch-zone"><button class="ch-ar g" id="chPrev" aria-label="Avatar précédent">‹</button><button class="ch-ar d" id="chNext" aria-label="Avatar suivant">›</button>
+      <div class="ch-car" id="chCar">${AV.map((a,i)=>`<button class="ch-av" data-i="${i}"><span class="ok">✓</span><img src="${img('kid-'+a.id)}" alt=""><b>${a.nom}</b></button>`).join('')}</div>
+      <div class="cv-stars" id="chSt"></div></div>
+    <div class="ch-dots" id="chD">${AV.map(()=>'<i></i>').join('')}</div>
+    <div class="ch-atouts" id="chA">${C.atouts.map(x=>`<div class="ch-at"><span class="ic">${x.ic}</span><div><b>${x.titre}</b><span>${x.txt}</span></div></div>`).join('')}</div>
+    <div class="ch-foot"><button class="e-cta" id="chGo"></button><button class="skip" id="chBack" hidden>↺ Changer de compagnon</button></div>`;
+  const car=$('#chCar'),W=()=>car.querySelector('.ch-av').offsetWidth||150;
+  const marque=()=>{$$('#chCar .ch-av').forEach((b,k)=>b.classList.toggle('on',k===sel));$$('#chD i').forEach((d,k)=>d.classList.toggle('on',k===sel));
+    if(!valide)$('#chGo').innerHTML=`${C.choisir} ${AV[sel].nom} <span>✓</span>`;};
+  const va=(i,doux)=>{sel=Math.max(0,Math.min(AV.length-1,i));marque();try{car.scrollTo({left:sel*W(),behavior:doux?'smooth':'auto'});}catch(e){car.scrollLeft=sel*W();}};
+  let defile=0;
+  car.onscroll=()=>{if(valide)return;clearTimeout(defile);defile=setTimeout(()=>{const i=Math.max(0,Math.min(AV.length-1,Math.round(car.scrollLeft/W())));if(i!==sel){sel=i;marque();}},70);};
+  $$('#chCar .ch-av').forEach(b=>b.onclick=()=>{if(!valide)va(+b.dataset.i,true);});
+  $('#chPrev').onclick=()=>{if(!valide)va(sel-1,true);};$('#chNext').onclick=()=>{if(!valide)va(sel+1,true);};
+  function valider(){
+    valide=true;S.avatar=AV[sel].id;S.choisi=true;try{localStorage.setItem('noor-avatar',S.avatar);}catch(e){}
+    va(sel,true);V.classList.add('ok');ding(true);
+    $('#chSt').innerHTML=Array.from({length:12},(_,i)=>`<i style="--x:${Math.round(Math.cos(i/12*6.283)*(80+i%3*26))}px;--y:${Math.round(Math.sin(i/12*6.283)*(70+i%4*20))-30}px;--d:${(i%5*.06).toFixed(2)}s">${i%3?'⭐':'✨'}</i>`).join('');
+    kamal(C.kamal2);$('#chBack').hidden=false;
+    $$('#chA .ch-at').forEach((x,i)=>apres(450+i*600,()=>x.classList.add('on')));
+    $('#chGo').innerHTML=`${C.suite} <span>→</span>`;
+    apres(450+C.atouts.length*600,()=>$('#chGo').classList.add('pret'));
+  }
+  $('#chGo').onclick=()=>{if(!valide)valider();else{stopK();show('vAccueil');toast(AV[sel].nom+' t’accompagne. C’est parti !');}};
+  $('#chBack').onclick=()=>{valide=false;V.classList.remove('ok');$('#chBack').hidden=true;$('#chSt').innerHTML='';$('#chGo').classList.remove('pret');
+    $$('#chA .ch-at').forEach(x=>x.classList.remove('on'));kamal(C.kamal1);marque();};
+  $('#chSkip').onclick=()=>{stopK();show('vAccueil');};
+  marque();kamal(C.kamal1);requestAnimationFrame(()=>va(sel,false));
+}
+
+/* ---------- 4. présentation (les 4 cartes, rangée dans l'espace parents) ---------- */
 function rPres(){
   clearTimeout(introT);clearInterval(poseT);
   const me=S.slide,p=A.presentation[me],last=me===A.presentation.length-1;
@@ -219,7 +262,7 @@ function rAccueil(){
     <header class="hd"><button class="logo-s" id="hLogo">${LOGO}<b>${A.marque.nom}</b></button>
       <div class="chips"><span class="chipx">🔥 ${A.eleve.serie}</span><button class="chipx hq-chip" data-h="points" aria-label="Comment gagner des points">⭐ ${S.xp} points <em>?</em></button><button class="info" id="hInfo" aria-label="Revoir la présentation">i</button></div></header>
     <section class="hero"><div class="htx"><span class="kick">Thème 1 · ${fin?'terminé':'en cours'}</span><h1>${t.fr}</h1><span class="ar">${t.ar}</span>
-      <div class="hbar"><i style="width:${pct()}%"></i></div><small>${n} étape${n>1?'s':''} sur 5 · ${pct()} %</small></div>
+      <div class="hbar"><i style="width:${pct()}%"></i></div><small>${n} étape${n>1?'s':''} sur 5 · ${pct()} %</small>${S.etoile?'<span class="bienv">🌟 Étoile de bienvenue</span>':''}</div>
       <button class="hav" id="hAv" aria-label="Changer d’avatar"><img src="${img('kid-'+S.avatar)}" alt=""><span>${moi().nom} · changer</span></button></section>
     ${S.fam.cible&&!S.fam.cibleOk?`<button class="card2 fdefi" id="aDefi"><span class="dic">🎯</span><div><span class="kick">Défi de tes parents</span><b>Au moins ${S.fam.cible} bonnes réponses sur 6</b></div><span class="go2">RELEVER</span></button>`:''}
     <div class="card2 next"><div class="nx"><span class="tilex ar">${t.ar}</span><div><span class="kick">${fin?'Thème terminé':'Ton prochain cours'}</span><b>${fin?'Bravo, '+moi().nom+' !':A.etapes[next].nom}</b><i>${fin?'Le thème suivant arrive bientôt':'Étape '+(next+1)+' sur 5'}</i></div></div>
@@ -407,5 +450,5 @@ window.Shell={
 $('#quit').onclick=()=>{Lesson.stop();Shell.exit();};
 $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 /* raccourci de test : …/index.html?scene=2 ouvre directement la conversation */
-try{if(new URLSearchParams(location.search).get('scene')==='2'){show('vConv');}else show('vEntree');}catch(e){show('vEntree');}
+try{const sc=new URLSearchParams(location.search).get('scene');show(sc==='2'?'vConv':sc==='3'?'vChoix':'vEntree');}catch(e){show('vEntree');}
 })();

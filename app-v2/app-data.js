@@ -50,6 +50,19 @@ window.NOOR = {
     suite: 'Je continue l’aventure !'
   },
 
+  /* Scène 3 de l'accueil : « Choisis ton compagnon d'aventure ».
+     Les voix d'Oustad Kamal ne sont pas encore enregistrées : sans fichier, le texte s'affiche seul. */
+  choix: {
+    kamal1: { txt: 'Maintenant, c’est à toi de choisir ! Qui va t’accompagner dans ton aventure ?', audio: 'audio/choix-1.mp3' },
+    kamal2: { ar: 'بِسْمِ اللَّهِ', txt: 'Super ! Ton aventure commence maintenant ! Bismillah !', audio: 'audio/choix-2.mp3' },
+    atouts: [
+      { ic: '🗺️', titre: 'Mon parcours', txt: 'Explore 8 univers et apprends de nouveaux mots.' },
+      { ic: '⭐', titre: 'Mes récompenses', txt: 'Gagne des étoiles et progresse chaque jour.' },
+      { ic: '⚔️', titre: 'Mes défis en famille', txt: 'Défie tes parents et montre-leur ce que tu as appris !' }
+    ],
+    choisir: 'Je choisis', suite: 'Je commence mon aventure !'
+  },
+
   eleve: { avatar: 'ibrahim', age: 8, serie: 3, minutesSemaine: 42 },
 
   /* Les avatars au choix de l'enfant (images dans assets/kid-<id>.webp). Le prénom affiché suit l'avatar choisi. */
