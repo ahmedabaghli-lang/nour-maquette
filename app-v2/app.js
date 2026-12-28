@@ -118,17 +118,24 @@ function scV(){
   let v=$('#scV');
   if(!v){const b=document.createElement('div');b.className='sc-vid';b.innerHTML=`<video id="scV" src="${T.sceneVideo}" poster="${T.sceneVideo.replace('.mp4','.jpg')}" playsinline preload="auto"></video>`;
     $('#s1').prepend(b);$('#s1').classList.add('vid');v=$('#scV');
-    try{v.currentTime=Math.max(0,T.scene[st.line].t[0]-.05);}catch(e){}}
+    seekV(v,Math.max(0,T.scene[st.line].t[0]-.05));try{v.load();}catch(e){}}
   return v;
+}
+/* saut dans la vidéo : sur iPhone un saut demandé avant le chargement de la vidéo est ignoré, on le refait dès qu'elle est prête */
+function seekV(v,t){
+  v._but=t;
+  if(v.readyState>=1){try{v.currentTime=t;}catch(e){}return;}
+  if(!v._att){v._att=true;v.addEventListener('loadedmetadata',()=>{v._att=false;try{v.currentTime=v._but;}catch(e){}},{once:true});}
 }
 const quiTag=q=>{$('#s1').dataset.qui=q;};
 /* joue une seule réplique : du début à la fin de son passage */
 async function playLineV(){
   const my=++tok,L=T.scene[st.line],v=scV(),W=L.mots,d=Math.max(.3,L.t[1]-L.t[0]);
   quiTag(L.qui);$('#s1').classList.add('parle');
-  try{v.currentTime=Math.max(0,L.t[0]-.08);}catch(e){}
+  seekV(v,Math.max(0,L.t[0]-.08));
   try{await v.play();}catch(e){$('#s1').classList.remove('parle');return false;}
-  while(my===tok&&!v.paused&&v.currentTime<L.t[1]+.12){
+  while(my===tok&&!v.paused&&(v.seeking||v.readyState<1||v.currentTime<L.t[1]+.12)){
+    if(v.seeking||v.readyState<1){await sleep(50);continue;}
     hl(Math.min(W.length-1,Math.max(0,Math.floor((v.currentTime-L.t[0])/d*W.length))));await sleep(50);}
   if(my!==tok)return false;
   v.pause();hl(-1);$('#s1').classList.remove('parle');return true;
@@ -138,11 +145,13 @@ async function playAllV(){
   const my=++tok,v=scV(),S=T.scene;st.auto=true;setPlayBtn();$('#s1').classList.add('parle');
   if(st.line>=S.length-1&&v.currentTime>=S[S.length-1].t[1])st.line=0;
   renderScene();
-  try{v.currentTime=Math.max(0,S[st.line].t[0]-.15);}catch(e){}
+  seekV(v,Math.max(0,S[st.line].t[0]-.15));
   try{await v.play();}catch(e){st.auto=false;setPlayBtn();$('#s1').classList.remove('parle');return;}
   const fin=S[S.length-1].t[1]+.35;
-  while(my===tok&&st.auto&&st.screen===0&&!v.ended&&v.currentTime<fin){
-    const t=v.currentTime;let i=st.line;
+  while(my===tok&&st.auto&&st.screen===0&&!v.ended&&(v.seeking||v.readyState<1||v.currentTime<fin)){
+    if(v.seeking||v.readyState<1){await sleep(50);continue;}
+    /* le texte se cale toujours sur ce qu'on entend, même si la vidéo n'est pas partie de l'endroit prévu */
+    const t=v.currentTime;let i=0;
     while(i<S.length-1&&t>=S[i+1].t[0]-.12)i++;
     if(i!==st.line){st.line=i;renderScene();setPlayBtn();}
     const L=S[i],W=L.mots,d=Math.max(.3,L.t[1]-L.t[0]);
