@@ -47,6 +47,22 @@ function sayFile(src,done,btnSel){
   const p=a.play();if(p&&p.then)p.then(()=>{if(b())b().hidden=true;}).catch(()=>{if(b()&&!a.error)b().hidden=false;end(false);});
 }
 function sayK(i,done){sayFile(`audio/kamal-${i+1}.mp3`,done,'#eSon');}
+/* Oustad Kamal qui parle dans un bandeau : on joue le passage o.vid de la vidéo A.kamalVideo dans le médaillon.
+   Son coupé : il s'anime quand même, en muet. Vidéo absente ou refusée : done(false) et l'appelant retombe sur le fichier audio. */
+const KFACE=pose=>`<span class="kface"><img src="${img(pose)}" alt=""><video src="${A.kamalVideo}" poster="${A.kamalVideo.replace('.mp4','.jpg')}" playsinline preload="auto"></video></span>`;
+function kParle(host,o,done){
+  stopK();const v=host&&host.querySelector('video');let fin=false;
+  const end=ok=>{if(fin)return;fin=true;if(v){v.ontimeupdate=null;v.onerror=null;try{v.pause();}catch(e){}}if(host)host.classList.remove('live');done(ok);};
+  if(!v||!o.vid||v.error)return end(false);
+  kAud=v;v.muted=!S.son;try{v.currentTime=o.vid[0];}catch(e){}
+  v.ontimeupdate=()=>{if(kAud!==v)return end(true);if(v.currentTime>=o.vid[1])end(true);};
+  v.onended=()=>end(true);v.onerror=()=>end(false);
+  const go=()=>{host.classList.add('live');};
+  const q=v.play();
+  if(q&&q.then)q.then(go).catch(()=>{if(!v.muted){v.muted=true;const r=v.play();if(r&&r.then)r.then(go).catch(()=>end(false));else go();}else end(false);});else go();
+}
+/* à appeler dans un geste de l'enfant : autorise la vidéo de Kamal à parler un peu plus tard (iPhone) */
+function kPret(host){const v=host&&host.querySelector('video');if(!v||!S.son||!v.paused)return;try{v.muted=false;const q=v.play();if(q&&q.then)q.then(()=>{if(kAud!==v)v.pause();}).catch(()=>{});}catch(e){}}
 const LOGO=`<img class="lg" src="assets/logo-sabirine-provisoire.png" alt="">`;
 let walkT=0,poseT=0;
 /* Scène 1 : « Bienvenue dans le monde de Noor ». Une vidéo d'Oustad Kamal dans le village ;
@@ -117,11 +133,14 @@ function rConv(){
   /* une voix à la fois ; si le son est coupé ou le fichier absent, on continue après un court délai */
   const dit=(o,suite,attente)=>{
     let fait=false;const fin=()=>{if(!fait){fait=true;if(vif()&&suite)suite();}};
+    if(o.vid)return kParle($('#cvK .kface'),o,ok=>{if(ok)return apres(300,fin);ancien();});
+    ancien();
+    function ancien(){
     if(!S.son||!o.audio){stopK();return apres(attente||1500,fin);}
     sayFile(o.audio,ok=>{
       if(ok)return apres(350,fin);
       if(o.lire&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(o.lire);u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-      apres(attente||1500,fin);});
+      apres(attente||1500,fin);});}
   };
   V.className='view on';
   V.innerHTML=`<div class="cv-bg"></div>
@@ -129,7 +148,7 @@ function rConv(){
       ${L.map((l,i)=>`<button class="bub ${l.q}" data-i="${i}" aria-label="Réécouter"><b class="ar">${l.ar}</b><i>${l.tr}</i><span>${l.fr}</span></button>`).join('')}
       <div class="cv-stars" id="cvSt"></div></div>
     <div class="cv-top"><span class="cv-t">Ma première conversation</span><button id="cvSon" aria-label="Son">${S.son?'🔊':'🔇'}</button><button id="cvSkip">Passer ›</button></div>
-    <div class="cv-kamal" id="cvK"><img src="${img('kamal-waving')}" alt=""><div class="kb"><span class="kick">${A.marque.prof}</span><p id="cvKt"></p></div></div>
+    <div class="cv-kamal" id="cvK">${KFACE('kamal-waving')}<div class="kb"><span class="kick">${A.marque.prof}</span><p id="cvKt"></p></div></div>
     <div class="cv-panel" id="cvP"></div>`;
   const v=$('#cvV');v.muted=!S.son;
   const bulle=i=>{if(i===curL)return;curL=i;$$('#cvVs .bub').forEach((b,k)=>b.classList.toggle('on',k===i));};
@@ -159,11 +178,11 @@ function rConv(){
     $('#cvRe').onclick=film;
     $$('#cvP .lis').forEach(b=>b.onclick=()=>{const r=C.reponses[+b.dataset.i],fin=()=>{b.classList.remove('on');bulle(-1);};b.classList.add('on');
       if(r.ligne!=null)seg(r.ligne,fin);else{try{v.pause();}catch(e){}mode='pause';dit(r,fin,1200);}});
-    $$('#cvP .ans').forEach(c=>c.onclick=()=>{if(fini)return;const r=C.reponses[+c.dataset.i];r.ok?gagne(c):rate(c);});
+    $$('#cvP .ans').forEach(c=>c.onclick=()=>{if(fini)return;kPret($('#cvK .kface'));const r=C.reponses[+c.dataset.i];r.ok?gagne(c):rate(c);});
   }
   function rate(c){
     c.classList.remove('no');void c.offsetWidth;c.classList.add('no');ding(false);
-    kamal(C.presque,5200);
+    kamal(C.presque,6200);
     dit(C.presque,()=>seg(0,()=>bulle(-1)),1700);
   }
   function gagne(c){
@@ -192,11 +211,12 @@ function rChoix(){
   const vif=()=>run===cvRun&&S.view==='vChoix';
   const apres=(ms,fn)=>setTimeout(()=>{if(vif())fn();},ms);
   const kamal=o=>{const p=$('#chKt');p.innerHTML=(o.ar?`<b class="ar">${o.ar}</b> `:'')+o.txt;p.classList.remove('in');void p.offsetWidth;p.classList.add('in');
-    if(S.son&&o.audio)sayFile(o.audio,()=>{});else stopK();};
+    if(o.vid)kParle($('#vChoix .kface'),o,ok=>{if(!ok&&vif()&&S.son&&o.audio)sayFile(o.audio,()=>{});});
+    else if(S.son&&o.audio)sayFile(o.audio,()=>{});else stopK();};
   V.className='view on';
   V.innerHTML=`<div class="ch-bg"></div>
     <div class="cv-top"><span class="cv-t">Mon compagnon d’aventure</span><button id="chSkip">Passer ›</button></div>
-    <div class="ch-kamal"><img src="${img('kamal-inviting')}" alt=""><div class="kb"><span class="kick">${A.marque.prof}</span><p id="chKt"></p></div></div>
+    <div class="ch-kamal">${KFACE('kamal-inviting')}<div class="kb"><span class="kick">${A.marque.prof}</span><p id="chKt"></p></div></div>
     <div class="ch-zone"><button class="ch-ar g" id="chPrev" aria-label="Avatar précédent">‹</button><button class="ch-ar d" id="chNext" aria-label="Avatar suivant">›</button>
       <div class="ch-car" id="chCar">${AV.map((a,i)=>`<button class="ch-av" data-i="${i}"><span class="ok">✓</span><img src="${img('kid-'+a.id)}" alt=""><b>${a.nom}</b></button>`).join('')}</div>
       <div class="cv-stars" id="chSt"></div></div>
