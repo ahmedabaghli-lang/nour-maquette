@@ -58,7 +58,7 @@ window.NOOR = {
        (vid = début et fin de ce passage ; le panneau des réponses monte quand elle commence à parler),
        puis les deux enfants fêtent la bonne réponse (joie) */
     question: { txt: 'Et toi, comment dis-tu bonjour en arabe ?', vid: [5.0, 9.0], panneau: 5.5 },
-    joie: [9.6, 14.2],
+    joie: [9.6, 14.3],
     reponses: [
       { ar: 'السَّلَامُ عَلَيْكُمْ', ligne: 0, ok: true },
       { ar: 'شُكْرًا', audio: 'audio/conv-shukran.mp3', lire: 'شكرا',
@@ -87,7 +87,7 @@ window.NOOR = {
   mission: { kick: 'Ma première mission', titre: 'Apprendre à me présenter',
     etapes: ['Je sais dire bonjour', 'Je découvre comment dire mon prénom', 'J’apprends à demander un prénom', 'Je relève mon premier défi'],
     sansEtoile: 'Je découvre comment dire bonjour',
-    cta: 'Apprendre à me présenter', revoir: 'Revoir la scène du début', chemin: 'Voir tout le chemin', reprise: 2 },
+    cta: 'Apprendre à me présenter', revoir: 'Revoir la scène du début', chemin: 'Voir tout le chemin', reprise: 0 },
   /* Scène 3 de l'accueil : « Choisis ton compagnon d'aventure ».
      Les voix d'Oustad Kamal ne sont pas encore enregistrées : sans fichier, le texte s'affiche seul. */
   choix: {

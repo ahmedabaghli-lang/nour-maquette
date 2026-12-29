@@ -11,8 +11,10 @@ const TABS=['vAccueil','vProgres','vParents'];
 /* Mode démonstration (…/index.html?demo=1) : rien n'est gardé sur l'appareil, et un petit onglet réservé
    au présentateur permet de sauter à une scène, de la rejouer ou de tout remettre à zéro. */
 const DEMO=(()=>{try{return new URLSearchParams(location.search).get('demo')==='1';}catch(e){return false;}})();
-const garde=(k,v)=>{if(DEMO)return;try{localStorage.setItem(k,v);}catch(e){}};
-const lu=k=>{if(DEMO)return null;try{return localStorage.getItem(k);}catch(e){return null;}};
+/* maquette : chaque ouverture repart de zéro (rien n'est gardé d'une visite à l'autre), pour que chacun découvre tout depuis le début */
+try{['noor-son','noor-avatar','noor-vu','noor-etoile'].forEach(k=>localStorage.removeItem(k));}catch(e){}
+const garde=(k,v)=>{};
+const lu=k=>null;
 const img=n=>`assets/${n}.webp`;
 const moi=()=>A.avatars.find(a=>a.id===S.avatar), adv=()=>A.avatars.find(a=>a.id===(S.avatar==='ines'?'lina':'ines'));
 const niveau=()=>({n:1+Math.floor(S.xp/100),reste:S.xp%100});
@@ -93,14 +95,16 @@ function rEntree(){
     if(t>=E.zoom)part();
   }
   /* la fin : on avance vers la fontaine, puis on arrive dans le parc */
-  function part(){if(parti||!vif())return;parti=true;V.classList.add('zoom');walkT=setTimeout(()=>{if(vif()){stopK();show('vConv');}},900);}
+  function part(){if(parti||!vif())return;parti=true;V.classList.add('zoom');walkT=setTimeout(()=>{if(vif()){stopK();S.vPorte=v;show('vConv');}},900);}
   v.ontimeupdate=()=>{if(vif()&&lance&&!parti)etat(v.currentTime);};
   v.onended=()=>part();
   v.onerror=()=>{if(lance)part();};
   $('#eGo').onclick=()=>{if(lance)return;lance=true;V.classList.add('joue');
     kAud=v;v.muted=!S.son;try{v.currentTime=0;}catch(e){}etat(0);
     const q=v.play();if(q&&q.then)q.catch(()=>{v.muted=true;v.play().catch(()=>part());});};
-  $('#eSkip').onclick=()=>{parti=true;stopK();show('vConv');};
+  $('#eSkip').onclick=()=>{parti=true;stopK();
+    try{v.pause();v.src=A.conv.video;v.muted=!S.son;const q=v.play();if(q&&q.then)q.catch(()=>{});}catch(e){}
+    S.vPorte=v;show('vConv');};
   $('#eSon').onclick=()=>{S.son=!S.son;garde('noor-son',S.son?'1':'0');$('#eSon').textContent=S.son?'🔊':'🔇';v.muted=!S.son;};
   $$('#eS .pin2').forEach(p=>p.onclick=()=>{if(!S.son||!window.speechSynthesis)return;
     try{const u=new SpeechSynthesisUtterance(p.dataset.ar);u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}});
@@ -109,7 +113,7 @@ function rEntree(){
 /* ---------- 2. « Ma première conversation » : Salma et Adam se saluent dans le parc,
    puis l'enfant répond à une question. Textes et voix : app-data.js (conv). ---------- */
 let cvRun=0;
-if(lu('noor-son')==='0')S.son=false;
+/* le son est actif d'office à chaque ouverture ; le bouton 🔊 permet de le couper pendant la visite */
 if(lu('noor-etoile')==='1')S.etoile=true;
 {const av=lu('noor-avatar');if(av&&A.avatars.some(a=>a.id===av)){S.avatar=av;S.choisi=true;}}
 function ding(ok){
@@ -144,7 +148,12 @@ function rConv(){
     <div class="cv-top"><span class="cv-t">Au parc</span><span class="cv-cnt" id="cvCnt">⭐ <b>${S.etoile?1:0}</b></span><button id="cvSon" aria-label="Son">${S.son?'🔊':'🔇'}</button><button id="cvSkip">Passer ›</button></div>
     <div class="cv-kamal" id="cvK">${KFACE('kamal-waving',[C.bravo.clip].concat(C.reponses.map(r=>r.corrige&&r.corrige.clip)))}<div class="kb"><span class="kick">${A.marque.prof}</span><p id="cvKt"></p></div></div>
     <div class="cv-panel" id="cvP"></div>`;
-  const v=$('#cvV');v.muted=!S.son;
+  let v=$('#cvV');
+  if(S.vPorte){const p=S.vPorte;S.vPorte=null;
+    try{p.pause();}catch(e){}p.ontimeupdate=p.onended=p.onerror=null;if(kAud===p)kAud=null;
+    if(p.getAttribute('src')!==C.video)p.src=C.video;
+    p.poster=C.video.replace('.mp4','.jpg');p.id='cvV';p.className='';v.replaceWith(p);v=p;}
+  v.muted=!S.son;
   const bulle=i=>{if(i===curL)return;curL=i;$$('#cvVs .bub').forEach((b,k)=>b.classList.toggle('on',k===i));};
   const kamal=(o,ms)=>{const k=$('#cvK');$('#cvKt').innerHTML=(o.ar?`<b class="ar">${o.ar}</b> `:'')+o.txt;k.classList.add('on');clearTimeout(kamal.t);if(ms)kamal.t=apres(ms,()=>k.classList.remove('on'));};
   /* la vidéo mène la scène : la bulle de la réplique en cours s'affiche au-dessus de l'enfant qui parle */
@@ -202,7 +211,10 @@ function rConv(){
     V.classList.add('win');ding(true);
     $('#cvSt').innerHTML=Array.from({length:14},(_,i)=>`<i style="--x:${Math.round(Math.cos(i/14*6.283)*(70+i%3*28))}px;--y:${Math.round(Math.sin(i/14*6.283)*(60+i%4*22))-40}px;--d:${(i%5*.06).toFixed(2)}s">${i%3?'⭐':'✨'}</i>`).join('');
     /* Salma et Adam fêtent la bonne réponse, puis Oustad Kamal félicite */
-    const bravo=()=>{bulle(-1);kamal(C.bravo);dit(C.bravo,null,10);};
+    const bravo=()=>{bulle(-1);
+      /* un iPhone ne joue qu'une vidéo sonore à la fois : on coupe le son des enfants quand Kamal parle, et la vidéo continue */
+      v.muted=true;const tenir=()=>{if(mode==='seg'&&v.paused&&v.currentTime<segFin-.2){v.muted=true;const q=v.play();if(q&&q.then)q.catch(()=>{});}};
+      kamal(C.bravo);dit(C.bravo,null,10);[150,450,900].forEach(ms=>apres(ms,tenir));};
     /* Kamal félicite pendant que les enfants fêtent encore, juste après leurs cris de joie */
     if(C.joie){apres(350,()=>passage(C.joie,null));apres(350+(C.bravoApres||2400),bravo);}
     else apres(450,()=>seg(1,bravo));
@@ -548,5 +560,5 @@ if(DEMO){
 /* première visite : l'introduction complète ; ensuite on arrive sur le chemin (l'introduction se revoit
    avec le bouton « i » du chemin ou depuis l'espace parents). Raccourcis : ?scene=2, ?scene=3, ?demo=1. */
 try{const sc=new URLSearchParams(location.search).get('scene');
-  show(sc==='1'?'vEntree':sc==='2'?'vConv':sc==='3'?(A.compagnon?'vChoix':'vMission'):sc==='4'?'vMission':lu('noor-vu')==='1'?'vAccueil':'vEntree');}catch(e){show('vEntree');}
+  show(sc==='1'?'vEntree':sc==='2'?'vConv':sc==='3'?(A.compagnon?'vChoix':'vMission'):sc==='4'?'vMission':'vEntree');}catch(e){show('vEntree');}
 })();
